@@ -8,6 +8,14 @@ description: Create or modify semantic HTML Foundations UI on an active Redactd 
 Build Redactd canvas trees from the default **HTML Foundations** library. Use native semantic
 elements and the provided `html-*` classes; do not substitute Muibook components.
 
+## Before building for a canvas
+
+For direct canvas delivery, call `get_redactd_context` **first**, before creating any design, JSON or scratch files. Use an existing connection, or pass the optional `apiKey` if the user already provided one for Redactd. If the key is missing or rejected, ask in chat and wait for the answer.
+
+> What’s your Redactd API key? Find it under **Profile → Settings → API Key** or **Team Settings → Account Settings → API Key**.
+
+Use the host’s private credential field when available. Never echo a key, put it in the tree, write it into a file or pass it to a shell. Retry the context check with the supplied `apiKey` and use it only for the Redactd tools. Verify the active library is `html-foundations` before building. Do not ask for a key for local JSON, files, component questions, Design Loop preparation or an explicitly requested browser workflow.
+
 Read [references/html-foundations.md](references/html-foundations.md) before authoring a tree. It is
 the source of truth for available Redactd types, props, class presets, valid structures, and
 accessibility rules.
@@ -31,7 +39,7 @@ Build one root JSON object. Every node must contain all four fields:
 - Put styling hooks in `props.class`; use `props.style` only for a necessary one-off adjustment.
 - Always include `children`. Keep it empty for leaves and native void elements.
 - Put slot placement in `props.slot` when a parent contract requires it.
-- Send the root tree itself to **Paste JSON**, without an API wrapper.
+- For manual import, provide the root tree itself without an API wrapper.
 
 ## Authoring workflow
 
@@ -40,7 +48,7 @@ Build one root JSON object. Every node must contain all four fields:
 3. Choose the most meaningful native element before considering `Div`.
 4. Choose existing `html-*` classes that match the visual intent.
 5. Build a shallow, readable tree and validate every type, prop, class, relationship, and ID.
-6. Select browser or API transport and send the validated tree.
+6. Follow the delivery instructions below.
 
 ## Semantic rules
 
@@ -76,16 +84,14 @@ hierarchy, repeated patterns, layout direction, and content relationships. Treat
 as layout regions by default, not automatic cards. Use `Div` only when no semantic element fits.
 Produce a reasonable first pass without blocking on minor ambiguity.
 
-## Transport routing
+## Canvas delivery
 
-1. Choose the handoff your host supports. Use the Redactd API tool when an API key is configured
-   securely in the MCP server environment. Use an attached Redactd browser workflow when available.
-   Otherwise, return the validated tree as JSON so the user can import it.
-2. Never request or place an API key in chat or tool arguments. If API transport is selected and
-   the key is missing, finish the design and explain how to configure the key securely before
-   sending it.
+1. For a file or JSON request, return the validated tree without sending it.
+2. For delivery to the active canvas, use Redactd MCP by default. After the context check, call `create_redactd_recipe` once with the validated `tree`, `library: "html-foundations"` and `open_canvas: true`. Pass the same optional `apiKey` as in the context check.
+3. On success, report the command as queued and return the exact `canvas_url`. Only confirm rendering if separately verified. On failure, report the error and request ID if available. Do not resend an ambiguous delivery.
+4. If the MCP tools are unavailable, explain what blocked delivery. If only the key is missing, ask for it as above. Never switch to browser, desktop or clipboard control unless the user explicitly requests that method.
 
-## Browser workflow
+## Browser workflow only on explicit request
 
 1. If your host provides browser control, use the already-open Redactd canvas tab when available. Do not open a duplicate.
 2. Serialize the root tree with `JSON.stringify(tree)` and write it to the tab clipboard.
@@ -95,17 +101,3 @@ Produce a reasonable first pass without blocking on minor ambiguity.
 6. Preserve existing canvas content unless the user explicitly asks to replace it.
 
 Never use **Cut**, **Delete**, or **Copy for AI** as a substitute for **Paste JSON**.
-
-## API workflow
-
-1. Confirm `library` is `html-foundations`.
-2. Wrap the validated root as `{ "tree": tree, "open_canvas": true, "library": "html-foundations" }`.
-3. Call `create_redactd_recipe` only when `REDACTD_API_KEY` is already configured in the MCP server environment. Never include the key in tool arguments or chat.
-4. Report the exact returned `canvas_url`; do not rewrite it.
-
-## Response
-
-- Browser: summarize what was pasted and confirm it is open on the canvas.
-- JSON handoff: provide the validated root and concise steps to import it.
-- API success: summarize what was added and include `canvas_url`.
-- API failure: report the returned `error` and `request_id`.

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-27T23:33:38.033Z",
+  "generatedAt": "2026-12-26T11:00:02.845Z",
   "components": {
     "mui-avatar": {
       "version": 1,
@@ -327,16 +327,6 @@
         }
       ]
     },
-    "mui-input": {
-      "version": 1,
-      "destinationOnly": true,
-      "attributes": [
-        {
-          "name": "menu-slot",
-          "description": "Applied to a direct form control inside Menu so it inherits Menu sizing and joined corner treatment."
-        }
-      ]
-    },
     "mui-link": {
       "version": 1,
       "destinationOnly": true,
@@ -403,6 +393,16 @@
             "input"
           ],
           "description": "Set to `input` when slotted before or after Input, allowing field-compatible sizing and chrome."
+        }
+      ]
+    },
+    "mui-input": {
+      "version": 1,
+      "destinationOnly": true,
+      "attributes": [
+        {
+          "name": "menu-slot",
+          "description": "Applied to a direct form control inside Menu so it inherits Menu sizing and joined corner treatment."
         }
       ]
     },
@@ -659,16 +659,6 @@
         }
       ]
     },
-    "mui-cell": {
-      "version": 1,
-      "destinationOnly": true,
-      "attributes": [
-        {
-          "name": "card-slot",
-          "description": "Applied to a Table Cell used in Card Body, allowing the first and last cells to use the content inset matched to the current Card size."
-        }
-      ]
-    },
     "mui-row": {
       "version": 1,
       "destinationOnly": true,
@@ -680,6 +670,16 @@
         {
           "name": "card-slot",
           "description": "Applied to a Table Row used in Card Body, allowing the row to use horizontal padding matched to the current Card size."
+        }
+      ]
+    },
+    "mui-cell": {
+      "version": 1,
+      "destinationOnly": true,
+      "attributes": [
+        {
+          "name": "card-slot",
+          "description": "Applied to a Table Cell used in Card Body, allowing the first and last cells to use the content inset matched to the current Card size."
         }
       ]
     },

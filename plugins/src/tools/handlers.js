@@ -1,3 +1,4 @@
+import { canvasApiKey, keyPrompt } from './canvas-auth.js';
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { dirname, join } from 'node:path';
@@ -46,14 +47,6 @@ async function readKnowledge() {
     }
   };
   return cachedKnowledge;
-}
-
-function normalizeApiKey(value) {
-  let normalized = typeof value === 'string' ? value.trim() : '';
-  while (/^Bearer\s+/i.test(normalized)) {
-    normalized = normalized.replace(/^Bearer\s+/i, '').trim();
-  }
-  return normalized || null;
 }
 
 function normalizeTreeNode(value, path = 'tree') {
@@ -137,11 +130,7 @@ function formatCreateResponse(response) {
       .join('\n');
   }
 
-  const lines = [
-    'Done.',
-    '',
-    response.message || 'I added the requested UI to your Redactd canvas.'
-  ];
+  const lines = [response.message];
 
   if (response.canvas_url) {
     lines.push('', 'Open it here:', response.canvas_url, '', 'This command will run once, then expire.');
@@ -152,18 +141,18 @@ function formatCreateResponse(response) {
 
 export async function callTool(name, args) {
   if (name === 'get_redactd_context') {
-    const apiKey = normalizeApiKey(process.env.REDACTD_API_KEY);
-    if (!apiKey) {
-      throw new Error(
-        'Missing REDACTD_API_KEY. Configure it in the MCP server environment. Do not put the key in chat or tool arguments.'
-      );
-    }
     const endpoint = process.env.REDACTD_CONTEXT_ENDPOINT || DEFAULT_CONTEXT_ENDPOINT;
+    const apiKey = await canvasApiKey(endpoint, DEFAULT_CONTEXT_ENDPOINT, { apiKey: args.apiKey });
     const response = await fetch(endpoint, {
+      redirect: 'error',
       method: 'GET',
       headers: { authorization: `Bearer ${apiKey}` }
     });
+    if (response.status === 401) throw new Error('Redactd rejected the key. ' + keyPrompt);
     const data = await response.json();
+    if (!response.ok && data?.ok !== false) {
+      throw new Error('Redactd context request failed (HTTP ' + response.status + ').');
+    }
     return { displayText: JSON.stringify(data, null, 2), data };
   }
 
@@ -191,18 +180,13 @@ export async function callTool(name, args) {
   }
 
   if (name === 'create_redactd_recipe') {
-    const apiKey = normalizeApiKey(process.env.REDACTD_API_KEY);
-    if (!apiKey) {
-      throw new Error(
-        'Missing REDACTD_API_KEY. Configure it in the MCP server environment. Do not put the key in chat or tool arguments.'
-      );
-    }
-
     const endpoint = process.env.REDACTD_RECIPES_ENDPOINT || DEFAULT_ENDPOINT;
+    const apiKey = await canvasApiKey(endpoint, DEFAULT_ENDPOINT, { apiKey: args.apiKey });
     const tree = normalizeTreeNode(args.tree);
     const openCanvas = args.open_canvas === undefined ? true : Boolean(args.open_canvas);
 
     const response = await fetch(endpoint, {
+      redirect: 'error',
       method: 'POST',
       headers: {
         authorization: `Bearer ${apiKey}`,
@@ -224,10 +208,17 @@ export async function callTool(name, args) {
       throw new Error(`Redactd returned a non-JSON response (HTTP ${response.status}).`);
     }
 
-    if (!response.ok && data.ok !== false) {
+    if (!response.ok && data?.ok !== false) {
       throw new Error(`Redactd request failed with HTTP ${response.status}.`);
     }
 
+    if (data?.ok === true) {
+      if (!data.command_id) throw new Error('Redactd did not confirm a command ID. Check the canvas before retrying.');
+      // The API acknowledges enqueueing. Only the canvas knows when it has applied the command.
+      data.message = 'Queued for your Redactd canvas. The open canvas can now apply this command.';
+    } else if (data?.ok !== false) {
+      throw new Error('Redactd did not confirm delivery. Check the canvas before retrying.');
+    }
     return {
       displayText: formatCreateResponse(data),
       data

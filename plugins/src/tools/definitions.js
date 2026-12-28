@@ -1,20 +1,27 @@
+const apiKey = {
+  type: 'string',
+  writeOnly: true,
+  description: 'Optional Redactd API key provided by the user for this request. Prefer a private credential field. Omit when already connected. Never repeat the key in output.'
+};
+
 export const TOOL_DEFINITIONS = [
   {
     name: 'get_redactd_context',
     description:
-      'Return whether the active Redactd library is Muibook or HTML Foundations. Custom libraries are reported as unsupported.',
+      'Call first for delivery to the active canvas. Check the Redactd connection and active library. If the key is missing, ask the user for their Redactd API key and wait before building. Stop on unsupported libraries. Browser control requires an explicit request.',
     inputSchema: {
       type: 'object',
-      properties: {}
+      properties: { apiKey }
     }
   },
   {
     name: 'create_redactd_recipe',
     description:
-      'Queue a valid Redactd component tree into the user active Redactd canvas. Requires REDACTD_API_KEY configured in the MCP server environment. Never provide the key in tool arguments or chat.',
+      'Default delivery to the active Redactd canvas after get_redactd_context. Queue one validated tree and return the canvas link. Pass the same optional apiKey used for context. Never put keys in the tree.',
     inputSchema: {
       type: 'object',
       properties: {
+        apiKey,
         tree: {
           type: 'object',
           description:

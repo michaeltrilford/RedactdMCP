@@ -69,13 +69,31 @@ Register `node` with the absolute path to the entry point as its only argument. 
 
 This is a local stdio server. A client that only accepts a hosted URL needs a different connection.
 
+## Connect your canvas
+
+Ask for a design in chat. The assistant checks the active Redactd library before building. If it needs your **Redactd API key**, it asks for it and waits. Find the key controls in **Profile → Settings → API Key** or **Team Settings → Account Settings → API Key**. Regenerating a key invalidates the existing one.
+
+Use a private credential field when available. Ordinary chat messages and tool inputs can be retained by your AI client. Redactd MCP uses a supplied `apiKey` for that tool call only. It does not save the supplied value. You can ask for JSON or run a local Design Loop without a key.
+
+### Optional saved connection
+
+On macOS, run this in a private terminal. Enter the key only at the hidden prompt. The final `-w` must stay at the end, with no value after it.
+
+```sh
+/usr/bin/security add-generic-password -s redactd-mcp -a REDACTD_API_KEY -U -w
+```
+
+This adds or updates one Keychain item shared by local Redactd MCP installations under your Mac account. The server reads it on demand for the built-in Redactd context and recipe endpoints. To disconnect, delete the `redactd-mcp` item in Keychain Access. Set `REDACTD_KEYCHAIN=0` to turn off lookup for one server.
+
+On any platform, you can set `REDACTD_API_KEY` in the MCP server environment through your client's secret settings. This takes precedence over Keychain and is required for custom endpoints. Only the built-in endpoints accept user-supplied keys. Keep keys out of designs and project files.
+
 ## Try Canvas
 
-> Create a sign-in form with Muibook and add it to my open Redactd canvas.
+> Create a sign-in form with Muibook and add it to my active Redactd canvas.
 
-If the client has browser access, it can paste a validated tree into an open Redactd canvas. The client can also return the JSON for **More actions → Paste JSON**.
+The client checks the active library with `get_redactd_context` and queues the layout with `create_redactd_recipe`. The open canvas receives the command. If it was closed, use the returned one-time link. A successful queue response confirms receipt, not rendering.
 
-For direct API delivery, set `REDACTD_API_KEY` in the local server environment through your client's configuration. Keep credentials out of chats and repository files. The component reference and local Design Loop work without a key.
+If the connection is unavailable, the client reports the problem. Browser control requires an explicit request. You can always request a JSON file and use **More actions → Paste JSON** yourself. Component knowledge and local Design Loop work without a key.
 
 ## Try Design Loop
 
