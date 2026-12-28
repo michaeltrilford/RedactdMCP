@@ -122,3 +122,29 @@ test('local file input, user-selected personas and removal of legacy wrappers', 
   assert.equal(read(join(runRoot, 'critique/design/local.json')).children[0].type, 'Heading');
   await call('save_design_loop_output', { runRoot, finalJson: [{ type: '_Canvas' }] }, true);
 });
+
+test('all plugin manifests expose the same release and resolve the shared entry point', () => {
+  for (const path of ['.codex-plugin/plugin.json', '.claude-plugin/plugin.json', '.antigravity-plugin/plugin.json']) {
+    const manifest = read(join(root, path));
+    assert.equal(manifest.name, pkg.name);
+    assert.equal(manifest.version, pkg.version);
+    assert.equal(manifest.displayName ?? manifest.interface?.displayName, 'Redactd MCP');
+    const icon = manifest.icon ?? manifest.logo ?? manifest.interface?.logo;
+    assert.equal(join(root, icon), join(root, 'assets/logo.png'));
+    assert.ok(readFileSync(join(root, icon)).length > 0);
+  }
+  for (const path of ['.agents/plugins/marketplace.json', '.claude-plugin/marketplace.json']) {
+    const market = read(join(root, '..', path));
+    assert.equal(market.name, pkg.name);
+    assert.equal(market.plugins[0].name, pkg.name);
+    const source = market.plugins[0].source;
+    assert.equal(source.path ?? source, './plugins');
+  }
+  const codexFile = read(join(root, '.codex-plugin/plugin.json')).mcpServers;
+  for (const [file, prefix] of [[codexFile, '.'], ['.mcp.json', '${CLAUDE_PLUGIN_ROOT}'], ['mcp_config.json', '${PLUGIN_ROOT}']]) {
+    const { mcpServers } = read(join(root, file));
+    assert.deepEqual(Object.keys(mcpServers), [pkg.name]);
+    assert.equal(mcpServers[pkg.name].command, 'node');
+    assert.deepEqual(mcpServers[pkg.name].args, [prefix + '/src/index.js']);
+  }
+});

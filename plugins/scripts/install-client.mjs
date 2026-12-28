@@ -8,7 +8,7 @@ import { TOOL_DEFINITIONS as loop } from '../src/loop/index.js';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const home = homedir();
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
-const { name, version, description } = read(join(root, 'package.json'));
+const { name, version } = read(join(root, 'package.json'));
 const id = 'redactd-mcp';
 if (name !== id) throw new Error('Unexpected package name');
 const backup = join(home, '.local', 'share', id, 'backups', String(Date.now()));
@@ -60,7 +60,7 @@ function installClaude() {
   }
   config.mcpServers[id] = { ...previous, ...entry };
   write(file, config);
-  console.log('Updated', file);
+  console.log('Updated the direct Claude Desktop MCP connection at', file);
 }
 
 function installAntigravity() {
@@ -71,11 +71,7 @@ function installAntigravity() {
   const entry = installRuntime(plugin);
   config.mcpServers[id] = { ...config.mcpServers[id], ...entry };
   write(mcpFile, config);
-  write(join(plugin, 'plugin.json'), {
-    $schema: 'https://antigravity.google/schemas/v1/plugin.json',
-    name, version, displayName: 'Redactd MCP', description, homepage: 'https://redactd.xyz',
-    author: { name: 'Redactd' }, logo: 'assets/logo.png'
-  });
+  write(join(plugin, 'plugin.json'), read(join(root, '.antigravity-plugin', 'plugin.json')));
   for (const tool of [...canvas, ...loop]) write(join(schema, tool.name + '.json'), tool);
   writeFileSync(join(schema, 'instructions.md'),
     '# Redactd MCP\n\n' + [...canvas, ...loop].map(t => '- ' + t.name + ' — ' + t.description).join('\n') + '\n');

@@ -1,6 +1,6 @@
 {
   "name": "redactd-mcp",
-  "version": "0.2.0+build.20261228015843",
+  "version": "0.2.1+build.20261228021626",
   "description": "Build Redactd canvas layouts and review alternative designs with Design Loop.",
   "author": {
     "name": "Redactd",
@@ -16,7 +16,7 @@
     "mcp"
   ],
   "skills": "./skills/",
-  "mcpServers": "./.mcp.json",
+  "mcpServers": "./codex.mcp.json",
   "interface": {
     "displayName": "Redactd MCP",
     "shortDescription": "Build layouts and compare ideas with Design Loop.",

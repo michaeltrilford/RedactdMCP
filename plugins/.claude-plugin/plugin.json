@@ -1,0 +1,28 @@
+{
+  "name": "redactd-mcp",
+  "displayName": "Redactd MCP",
+  "version": "0.2.1+build.20261228021626",
+  "description": "Build Redactd canvas layouts and review alternative designs with Design Loop.",
+  "author": {
+    "name": "Redactd",
+    "url": "https://redactd.xyz"
+  },
+  "homepage": "https://github.com/michaeltrilford/RedactdMCP",
+  "repository": "https://github.com/michaeltrilford/RedactdMCP",
+  "icon": "./assets/logo.png",
+  "documentationUrl": "https://github.com/michaeltrilford/RedactdMCP#install",
+  "supportUrl": "https://github.com/michaeltrilford/RedactdMCP/issues",
+  "license": "LicenseRef-Redactd-Proprietary",
+  "keywords": [
+    "redactd",
+    "canvas",
+    "design-loop",
+    "muibook",
+    "mcp"
+  ],
+  "network": {
+    "hosts": [
+      "redactd.xyz"
+    ]
+  }
+}

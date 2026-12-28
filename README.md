@@ -7,7 +7,7 @@ Build a layout on the Redactd canvas, then explore alternatives with Design Loop
 
 ## Install
 
-Use Node.js 18 or later. Pick one installation per client to avoid duplicate tools.
+Use Node.js 18 or later. Choose the plugin for your app to get the skills and MCP tools together. A direct MCP connection is also available. Use one registration per environment to avoid duplicate tools.
 
 ### Codex
 
@@ -20,23 +20,37 @@ codex plugin marketplace add michaeltrilford/RedactdMCP
 codex plugin add redactd-mcp@redactd-mcp
 ```
 
-### Antigravity and Claude Desktop
+### Claude
 
-Clone the repository once.
+**Claude Code** can install the plugin from the GitHub marketplace. Run these commands in a Claude Code session.
+
+```text
+/plugin marketplace add michaeltrilford/RedactdMCP
+/plugin install redactd-mcp@redactd-mcp
+/reload-plugins
+```
+
+**Claude Desktop** also has an account plugin list. To add Redactd MCP there, open **Plugins**, choose **Add → Upload plugin** and select `redactd-mcp.zip`. To build that file from a checkout, run `npm run package:claude` in `plugins/` with Node and the `zip` command available. The archive is written to `dist/` at the top of the checkout. Upload the plugin archive, not GitHub’s full source ZIP.
+
+The [Claude plugin guide](https://support.claude.com/en/articles/13837440-use-plugins-in-claude) explains where plugins run. Use Cowork or Claude Code for the local MCP tools. Ordinary Claude chat can use the skills but cannot start this plugin’s local server.
+
+### Antigravity
+
+Clone the repository and install the plugin globally. Restart Antigravity to reload the tools.
 
 ```sh
 git clone https://github.com/michaeltrilford/RedactdMCP.git
 cd RedactdMCP/plugins
+npm run install:antigravity
 ```
 
-Run the command for each app you use, then quit and reopen that app.
+The installer uses the current Node executable and writes the plugin to `~/.gemini/config/plugins/redactd-mcp`. With the Antigravity CLI, you can alternatively run `agy plugin install ./plugins` from the repository root.
 
-| Client | Install or refresh |
-| --- | --- |
-| Antigravity | `npm run install:antigravity` |
-| Claude Desktop | `npm run install:claude` |
+### Direct Claude Desktop connection
 
-Antigravity gets a global plugin in `~/.gemini/config/plugins/redactd-mcp`. The Claude installer backs up the existing desktop configuration under `~/.local/share/redactd-mcp/backups`, preserves other servers and registers a versioned local copy. Both installers use the Node executable that runs the installer. Rerun the installer if you remove that Node version. To update a clean checkout, pull the latest changes and rerun the same command.
+To register only a local server, run `npm run install:claude` from the cloned `RedactdMCP/plugins` folder. Quit and reopen Claude Desktop. This updates `claude_desktop_config.json` and leaves the Plugins list unchanged. The installer saves a backup under `~/.local/share/redactd-mcp/backups` and preserves other servers.
+
+For either npm installer, pull the latest changes and rerun the same command to update. Rerun it if you remove the Node version used at installation.
 
 ### Other MCP clients
 

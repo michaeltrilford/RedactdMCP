@@ -1,6 +1,6 @@
 {
   "name": "redactd-mcp",
-  "version": "0.2.0+build.20261228015843",
+  "version": "0.2.1+build.20261228021626",
   "private": true,
   "description": "Redactd MCP for Canvas and Design Loop",
   "license": "LicenseRef-Redactd-Proprietary",
@@ -12,7 +12,8 @@
     "test:smoke": "node ./src/index.js --smoke",
     "refresh:plugin": "node ./scripts/refresh-plugin.mjs",
     "install:antigravity": "node ./scripts/install-client.mjs antigravity",
-    "install:claude": "node ./scripts/install-client.mjs claude"
+    "install:claude": "node ./scripts/install-client.mjs claude",
+    "package:claude": "node scripts/package-claude.mjs"
   },
   "engines": {
     "node": ">=18"

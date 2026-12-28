@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "redactd-mcp": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/src/index.js"
+      ]
+    }
+  }
+}

@@ -10,18 +10,23 @@ const run = (cmd, args, cwd = plugin) => execFileSync(cmd, args, { cwd, stdio: '
 const read = name => JSON.parse(readFileSync(join(plugin, name), 'utf8'));
 const write = (name, data) => writeFileSync(join(plugin, name), JSON.stringify(data, null, 2) + '\n');
 const pkg = read('package.json');
-const manifest = read('.codex-plugin/plugin.json');
-const market = read('../.agents/plugins/marketplace.json');
-if (manifest.name !== pkg.name || market.plugins[0].name !== pkg.name || market.name !== pkg.name) throw new Error('Inconsistent plugin names');
+const manifests = ['.codex-plugin/plugin.json', '.claude-plugin/plugin.json', '.antigravity-plugin/plugin.json'];
+for (const path of ['../.agents/plugins/marketplace.json', '../.claude-plugin/marketplace.json']) {
+  const market = read(path);
+  if (market.plugins[0].name !== pkg.name || market.name !== pkg.name) throw new Error('Inconsistent marketplace ' + path);
+}
 const version = pkg.version.split('+')[0] + '+build.' + new Date().toISOString().replace(/\D/g, '').slice(0, 14);
-pkg.version = manifest.version = version;
-write('package.json', pkg);
-write('.codex-plugin/plugin.json', manifest);
+for (const path of manifests) {
+  const manifest = read(path);
+  if (manifest.name !== pkg.name) throw new Error('Inconsistent plugin name in ' + path);
+  write(path, { ...manifest, version });
+}
+write('package.json', { ...pkg, version });
 const lock = read('package-lock.json');
 lock.version = lock.packages[''].version = version;
 write('package-lock.json', lock);
 run('npm', ['test']);
-run('codex', ['plugin', 'add', pkg.name + '@' + market.name], repo);
-const installed = join(homedir(), '.codex', 'plugins', 'cache', market.name, pkg.name, version);
+run('codex', ['plugin', 'add', pkg.name + '@' + pkg.name], repo);
+const installed = join(homedir(), '.codex', 'plugins', 'cache', pkg.name, pkg.name, version);
 run('diff', ['-rq', '-x', 'node_modules', '-x', '.DS_Store', plugin, installed], repo);
 console.log('Verified installed Redactd MCP', version);

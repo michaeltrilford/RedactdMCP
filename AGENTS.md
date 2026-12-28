@@ -12,8 +12,11 @@ cd plugins
 npm run refresh:plugin
 npm run install:antigravity
 npm run install:claude
+npm run package:claude
 ```
 
 Refresh only the client integrations installed on the user's machine. The Codex refresh script updates the build version in the package, lockfile and manifest, runs the offline tests, reinstalls from the configured local marketplace and compares the cache to the source. Verify the Antigravity and Claude registrations use the same version. Start a fresh chat after refresh. Restart the desktop apps if they still show old tools.
+
+For Claude Code, run `claude plugin validate . --strict` and `claude plugin validate plugins --profile directory --strict` from the repository root. Update an existing local installation with `claude plugin update redactd-mcp@redactd-mcp`. A Claude account upload uses `dist/redactd-mcp.zip` and is separate from the direct desktop server and the public directory.
 
 The Muibook skill and component knowledge are maintained in the sibling Muibook repository and synchronised into this package. Keep the working source independent of any retired repositories.

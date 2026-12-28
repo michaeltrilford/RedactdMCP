@@ -1,0 +1,17 @@
+{
+  "name": "redactd-mcp",
+  "owner": {
+    "name": "Redactd",
+    "url": "https://redactd.xyz"
+  },
+  "plugins": [
+    {
+      "name": "redactd-mcp",
+      "source": "./plugins",
+      "description": "Build Redactd canvas layouts and review alternative designs with Design Loop."
+    }
+  ],
+  "metadata": {
+    "description": "Canvas and Design Loop for Redactd."
+  }
+}

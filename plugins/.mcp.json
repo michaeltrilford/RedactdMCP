@@ -2,9 +2,8 @@
   "mcpServers": {
     "redactd-mcp": {
       "command": "node",
-      "cwd": ".",
       "args": [
-        "./src/index.js"
+        "${CLAUDE_PLUGIN_ROOT}/src/index.js"
       ]
     }
   }
