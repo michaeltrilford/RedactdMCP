@@ -1,43 +1,27 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const scriptDir = dirname(fileURLToPath(import.meta.url));
-const pluginRoot = resolve(scriptDir, '..');
-const repoRoot = resolve(pluginRoot, '..');
-const helperRoot = '/Users/michaeltrilford/.codex/skills/.system/plugin-creator/scripts';
-const manifestPath = resolve(pluginRoot, '.codex-plugin/plugin.json');
-const packagePath = resolve(pluginRoot, 'package.json');
-
-function run(command, args, options = {}) {
-  execFileSync(command, args, {
-    cwd: options.cwd ?? pluginRoot,
-    env: { ...process.env, ...(options.env ?? {}) },
-    stdio: 'inherit',
-  });
-}
-
-function readJson(path) {
-  return JSON.parse(readFileSync(path, 'utf8'));
-}
-
-run('python3', [resolve(helperRoot, 'update_plugin_cachebuster.py'), pluginRoot]);
-
-const manifest = readJson(manifestPath);
-const packageJson = readJson(packagePath);
-packageJson.version = manifest.version;
-writeFileSync(packagePath, `${JSON.stringify(packageJson, null, 2)}\n`);
-
-run('npm', ['run', 'validate:plugin']);
-run('npm', ['run', 'test:smoke']);
-run('codex', ['plugin', 'add', 'redactd-canvas@redactd-canvas'], { cwd: repoRoot });
-
-const installedRoot = resolve(
-  process.env.HOME,
-  '.codex/plugins/cache/redactd-canvas/redactd-canvas',
-  manifest.version,
-);
-run('diff', ['-rq', pluginRoot, installedRoot], { cwd: repoRoot });
-
-console.log(`Redactd Canvas refreshed: ${manifest.version}`);
+const plugin = fileURLToPath(new URL('../', import.meta.url));
+const repo = join(plugin, '..');
+const run = (cmd, args, cwd = plugin) => execFileSync(cmd, args, { cwd, stdio: 'inherit' });
+const read = name => JSON.parse(readFileSync(join(plugin, name), 'utf8'));
+const write = (name, data) => writeFileSync(join(plugin, name), JSON.stringify(data, null, 2) + '\n');
+const pkg = read('package.json');
+const manifest = read('.codex-plugin/plugin.json');
+const market = read('../.agents/plugins/marketplace.json');
+if (manifest.name !== pkg.name || market.plugins[0].name !== pkg.name || market.name !== pkg.name) throw new Error('Inconsistent plugin names');
+const version = pkg.version.split('+')[0] + '+build.' + new Date().toISOString().replace(/\D/g, '').slice(0, 14);
+pkg.version = manifest.version = version;
+write('package.json', pkg);
+write('.codex-plugin/plugin.json', manifest);
+const lock = read('package-lock.json');
+lock.version = lock.packages[''].version = version;
+write('package-lock.json', lock);
+run('npm', ['test']);
+run('codex', ['plugin', 'add', pkg.name + '@' + market.name], repo);
+const installed = join(homedir(), '.codex', 'plugins', 'cache', market.name, pkg.name, version);
+run('diff', ['-rq', '-x', 'node_modules', '-x', '.DS_Store', plugin, installed], repo);
+console.log('Verified installed Redactd MCP', version);

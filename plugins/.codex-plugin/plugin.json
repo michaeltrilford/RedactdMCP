@@ -1,7 +1,7 @@
 {
-  "name": "redactd-canvas",
-  "version": "0.1.0+codex.20260810064402",
-  "description": "Prompt UI from Codex to redactd.xyz.",
+  "name": "redactd-mcp",
+  "version": "0.2.0+build.20261228015843",
+  "description": "Build Redactd canvas layouts and review alternative designs with Design Loop.",
   "author": {
     "name": "Redactd",
     "url": "https://redactd.xyz"
@@ -10,17 +10,17 @@
   "license": "LicenseRef-Redactd-Proprietary",
   "keywords": [
     "redactd",
-    "codex",
     "canvas",
-    "ui-builder",
-    "components"
+    "design-loop",
+    "muibook",
+    "mcp"
   ],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "Redactd Canvas",
-    "shortDescription": "Prompt UI from Codex to redactd.xyz.",
-    "longDescription": "Create interface designs in Codex and send them straight to your active Redactd canvas on redactd.xyz.",
+    "displayName": "Redactd MCP",
+    "shortDescription": "Build layouts and compare ideas with Design Loop.",
+    "longDescription": "Create Redactd designs from a prompt or wireframe. Use Design Loop to critique a design, explore variations and save an editable result for the canvas.",
     "developerName": "Redactd",
     "category": "Productivity",
     "capabilities": [
@@ -29,8 +29,9 @@
     ],
     "websiteURL": "https://redactd.xyz",
     "defaultPrompt": [
-      "Convert this wireframe to a Redactd layout?",
-      "Help me brainstorm a Redactd canvas layout."
+      "Create a sign-in form on my Redactd canvas.",
+      "Run Design Loop on this JSON and compare four alternatives.",
+      "Explore Crazy Eights with this design."
     ],
     "brandColor": "#111827",
     "composerIcon": "./assets/logo.png",

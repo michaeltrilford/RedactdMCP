@@ -1,4 +1,139 @@
 export const compositions = {
+      pacificAir: {
+        type: "Card", id: "pacific_air_24",
+        props: {"size": "medium", "borderless": true, "style": "--surface-elevated-100:#f6f5ef;--card-radius:var(--radius-000);--heading-text-color:#151725;--text-color:#151725;--text-color-info:#3553dc;--border-color:#8c95b5;--heading-font-size-100:min(11vw, var(--font-size-800));--heading-line-height-100:1.1;--heading-font-size-400:min(4.5vw, var(--font-size-400));--text-font-size-l:min(7vw, var(--font-size-600));--text-line-height-l:1"},
+        children: [
+          {
+            type: "CardBody", id: "pacific_air_23",
+            props: {},
+            children: [
+              {
+                type: "VStack", id: "pacific_air_22",
+                props: {"alignX": "stretch", "space": "var(--space-400)", "width": "auto", "height": "auto"},
+                children: [
+                  {
+                    type: "HStack", id: "pacific_air_3",
+                    props: {"alignX": "space-between", "alignY": "center", "width": "100%", "space": "var(--space-200)", "height": "auto", "wrap": true},
+                    children: [
+                      {
+                        type: "Heading", id: "pacific_air_1",
+                        props: {"text": "Pacific Air", "level": "2", "size": "3"},
+                        children: [],
+                      },
+                      {
+                        type: "Body", id: "pacific_air_2",
+                        props: {"text": "BOARDING PASS / 041", "size": "x-small", "weight": "bold"},
+                        children: [],
+                      },
+                    ],
+                  },
+                  {
+                    type: "Image", id: "pacific_air_4",
+                    props: {"src": "/images/pacific-air.webp", "alt": "A ground crew member watching a plane on the tarmac", "fit": "cover", "aspect-ratio": "2 / 1"},
+                    children: [],
+                  },
+                  {
+                    type: "HStack", id: "pacific_air_8",
+                    props: {"alignX": "space-between", "alignY": "center", "width": "100%", "space": "var(--space-200)", "height": "auto", "wrap": true},
+                    children: [
+                      {
+                        type: "Heading", id: "pacific_air_5",
+                        props: {"text": "MEL", "level": "2", "size": "1"},
+                        children: [],
+                      },
+                      {
+                        type: "Body", id: "pacific_air_6",
+                        props: {"text": "✈︎", "size": "large", "variant": "info"},
+                        children: [],
+                      },
+                      {
+                        type: "Heading", id: "pacific_air_7",
+                        props: {"text": "HND", "level": "2", "size": "1"},
+                        children: [],
+                      },
+                    ],
+                  },
+                  {
+                    type: "Rule", id: "pacific_air_25",
+                    props: {"direction": "horizontal", "weight": "thick", "pattern": "dashed"},
+                    children: [],
+                  },
+                  {
+                    type: "HStack", id: "pacific_air_21",
+                    props: {"alignX": "space-between", "alignY": "center", "width": "100%", "space": "var(--space-200)", "height": "auto", "wrap": true},
+                    children: [
+                      {
+                        type: "VStack", id: "pacific_air_11",
+                        props: {"space": "var(--space-100)", "width": "auto", "height": "auto"},
+                        children: [
+                          {
+                            type: "Body", id: "pacific_air_9",
+                            props: {"text": "FLIGHT", "size": "x-small", "weight": "bold"},
+                            children: [],
+                          },
+                          {
+                            type: "Heading", id: "pacific_air_10",
+                            props: {"text": "PA 041", "level": "2", "size": "4"},
+                            children: [],
+                          },
+                        ],
+                      },
+                      {
+                        type: "VStack", id: "pacific_air_14",
+                        props: {"space": "var(--space-100)", "width": "auto", "height": "auto"},
+                        children: [
+                          {
+                            type: "Body", id: "pacific_air_12",
+                            props: {"text": "GATE", "size": "x-small", "weight": "bold"},
+                            children: [],
+                          },
+                          {
+                            type: "Heading", id: "pacific_air_13",
+                            props: {"text": "B12", "level": "2", "size": "4"},
+                            children: [],
+                          },
+                        ],
+                      },
+                      {
+                        type: "VStack", id: "pacific_air_17",
+                        props: {"space": "var(--space-100)", "width": "auto", "height": "auto"},
+                        children: [
+                          {
+                            type: "Body", id: "pacific_air_15",
+                            props: {"text": "BOARDING", "size": "x-small", "weight": "bold"},
+                            children: [],
+                          },
+                          {
+                            type: "Heading", id: "pacific_air_16",
+                            props: {"text": "18:45", "level": "2", "size": "4"},
+                            children: [],
+                          },
+                        ],
+                      },
+                      {
+                        type: "VStack", id: "pacific_air_20",
+                        props: {"space": "var(--space-100)", "width": "auto", "height": "auto"},
+                        children: [
+                          {
+                            type: "Body", id: "pacific_air_18",
+                            props: {"text": "SEAT", "size": "x-small", "weight": "bold"},
+                            children: [],
+                          },
+                          {
+                            type: "Heading", id: "pacific_air_19",
+                            props: {"text": "03A", "level": "2", "size": "4"},
+                            children: [],
+                          },
+                        ],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
       signupFlow: {
         type: "Container",
         id: "signup_container",
@@ -30,6 +165,8 @@ export const compositions = {
                         id: "signup_title",
                         props: {
                           text: "Create your account",
+                          trim: "start",
+                          wrap: "balance",
                           size: "2",
                           level: "1",
                         },
@@ -40,6 +177,7 @@ export const compositions = {
                         id: "signup_intro",
                         props: {
                           text: "Start with your work email and a secure password.",
+                          wrap: "pretty",
                           size: "small",
                           variant: "secondary",
                         },
@@ -122,7 +260,9 @@ export const compositions = {
                           variant: "primary",
                           size: "large",
                         },
-                        children: [],
+                        children: [
+                          { type: "_Icon", id: "signup_submit_icon", props: { icon: "mui-icon-person-add", slot: "before", size: "x-small" }, children: [] },
+                        ],
                       },
                     ],
                   },
@@ -464,7 +604,9 @@ export const compositions = {
                             type: "Button",
                             id: "signup_submit",
                             props: { text: "Sign up", variant: "primary" },
-                            children: [],
+                            children: [
+                              { type: "_Icon", id: "signup_submit_icon", props: { icon: "mui-icon-person-add", slot: "before", size: "x-small" }, children: [] },
+                            ],
                           },
                         ],
                       },
@@ -563,7 +705,7 @@ export const compositions = {
                                 slot: "end", props: { space: "var(--space-000)", alignX: "end" },
                                 children: [
                                   { type: "Body", id: "palace_status", props: { text: "Pending", size: "small" }, children: [] },
-                                  { type: "Body", id: "palace_value", props: { text: "-$8.12", size: "small" }, children: [] },
+                                  { type: "Body", id: "palace_value", props: { tabular: true, text: "-$8.12", size: "small" }, children: [] },
                                 ],
                               },
                             ],
@@ -577,7 +719,7 @@ export const compositions = {
                                 type: "Avatar",
                                 id: "app_store_icon",
                                 slot: "accessory", props: {},
-                                children: [{ type: "_Icon", id: "app_store_icon_glyph", props: { icon: "mui-icon-game-controller", size: "small" }, children: [] }],
+                                children: [{ type: "_Icon", id: "app_store_icon_glyph", props: { icon: "mui-icon-bag", size: "small" }, children: [] }],
                               },
                               {
                                 type: "VStack",
@@ -594,7 +736,7 @@ export const compositions = {
                                 slot: "end", props: { space: "var(--space-000)", alignX: "end" },
                                 children: [
                                   { type: "Body", id: "app_store_status", props: { text: "Pending", size: "small" }, children: [] },
-                                  { type: "Body", id: "app_store_value", props: { text: "-$4.99", size: "small" }, children: [] },
+                                  { type: "Body", id: "app_store_value", props: { tabular: true, text: "-$4.99", size: "small" }, children: [] },
                                 ],
                               },
                             ],
@@ -617,7 +759,7 @@ export const compositions = {
                                 type: "Avatar",
                                 id: "record_icon",
                                 slot: "accessory", props: {},
-                                children: [{ type: "_Icon", id: "record_icon_glyph", props: { icon: "mui-icon-music-microphone", size: "small" }, children: [] }],
+                                children: [{ type: "_Icon", id: "record_icon_glyph", props: { icon: "mui-icon-music-quarter-note", size: "small" }, children: [] }],
                               },
                               {
                                 type: "VStack",
@@ -634,7 +776,7 @@ export const compositions = {
                                 slot: "end", props: { space: "var(--space-000)", alignX: "end" },
                                 children: [
                                   { type: "Body", id: "record_status", props: { text: "Pending", size: "small" }, children: [] },
-                                  { type: "Body", id: "record_value", props: { text: "-$26.89", size: "medium" }, children: [] },
+                                  { type: "Body", id: "record_value", props: { tabular: true, text: "-$26.89", size: "medium" }, children: [] },
                                 ],
                               },
                             ],
@@ -668,7 +810,7 @@ export const compositions = {
                                 type: "Avatar",
                                 id: "statement_report_icon",
                                 slot: "accessory", props: {},
-                                children: [{ type: "_Icon", id: "statement_report_glyph", props: { icon: "mui-icon-rectangle-media-text", size: "small" }, children: [] }],
+                                children: [{ type: "_Icon", id: "statement_report_glyph", props: { icon: "mui-icon-document", size: "small" }, children: [] }],
                               },
                               {
                                 type: "VStack",
@@ -1139,8 +1281,18 @@ export const compositions = {
                     id: "account_menu",
                     props: { width: "16rem" },
                     children: [
-                      { type: "Button", id: "account_profile", props: { text: "Profile", variant: "tertiary", align: "start" }, children: [] },
-                      { type: "Button", id: "account_settings", props: { text: "Settings", variant: "tertiary", align: "start" }, children: [] },
+                      {
+                        type: "Button",
+                        id: "account_profile",
+                        props: { text: "Profile", variant: "tertiary", align: "start" },
+                        children: [{ type: "_Icon", id: "account_profile_icon", props: { icon: "mui-icon-person-crop-circle", slot: "before", size: "x-small" }, children: [] }],
+                      },
+                      {
+                        type: "Button",
+                        id: "account_settings",
+                        props: { text: "Settings", variant: "tertiary", align: "start" },
+                        children: [{ type: "_Icon", id: "account_settings_icon", props: { icon: "mui-icon-gear", slot: "before", size: "x-small" }, children: [] }],
+                      },
                       { type: "Button", id: "account_sign_out", props: { text: "Sign out", variant: "tertiary", align: "start" }, children: [] },
                     ],
                   },
@@ -1192,7 +1344,9 @@ export const compositions = {
                     type: "Button",
                     id: "player_buy",
                     slot: "meta-after", props: { text: "Buy now", variant: "overlay" },
-                    children: [],
+                    children: [
+                      { type: "_Icon", id: "player_buy_icon", props: { icon: "mui-icon-cart", slot: "before", size: "x-small" }, children: [] },
+                    ],
                   },
                 ],
               },
@@ -1456,8 +1610,18 @@ export const compositions = {
                 id: "header_actions",
                 props: { align: "right" },
                 children: [
-                  { type: "Button", id: "export_btn", props: { text: "Export report", variant: "secondary" }, children: [] },
-                  { type: "Button", id: "create_btn", props: { text: "Create task", variant: "primary" }, children: [] },
+                  {
+                    type: "Button",
+                    id: "export_btn",
+                    props: { text: "Export report", variant: "secondary" },
+                    children: [{ type: "_Icon", id: "export_btn_icon", props: { icon: "mui-icon-download", slot: "before", size: "x-small" }, children: [] }],
+                  },
+                  {
+                    type: "Button",
+                    id: "create_btn",
+                    props: { text: "Create task", variant: "primary" },
+                    children: [{ type: "_Icon", id: "create_btn_icon", props: { icon: "mui-icon-add", slot: "before", size: "x-small" }, children: [] }],
+                  },
                 ],
               },
             ],
@@ -1483,7 +1647,7 @@ export const compositions = {
                         props: { space: "var(--space-200)", alignX: "stretch" },
                         children: [
                           { type: "Body", id: "metric_revenue_label", props: { text: "Monthly revenue", size: "small", variant: "secondary" }, children: [] },
-                          { type: "Heading", id: "metric_revenue_value", props: { text: "$128.4K", size: "3", level: "2" }, children: [] },
+                          { type: "Heading", id: "metric_revenue_value", props: { tabular: true, text: "$128.4K", size: "3", level: "none" }, children: [] },
                           { type: "Badge", id: "metric_revenue_delta", props: { text: "+12.8%", size: "small", variant: "positive" }, children: [] },
                         ],
                       },
@@ -1507,7 +1671,7 @@ export const compositions = {
                         props: { space: "var(--space-200)", alignX: "stretch" },
                         children: [
                           { type: "Body", id: "metric_accounts_label", props: { text: "Active accounts", size: "small", variant: "secondary" }, children: [] },
-                          { type: "Heading", id: "metric_accounts_value", props: { text: "24,892", size: "3", level: "2" }, children: [] },
+                          { type: "Heading", id: "metric_accounts_value", props: { tabular: true, text: "24,892", size: "3", level: "none" }, children: [] },
                           { type: "Badge", id: "metric_accounts_delta", props: { text: "+4.2%", size: "small", variant: "positive" }, children: [] },
                         ],
                       },
@@ -1531,7 +1695,7 @@ export const compositions = {
                         props: { space: "var(--space-200)", alignX: "stretch" },
                         children: [
                           { type: "Body", id: "metric_conversion_label", props: { text: "Trial conversion", size: "small", variant: "secondary" }, children: [] },
-                          { type: "Heading", id: "metric_conversion_value", props: { text: "8.6%", size: "3", level: "2" }, children: [] },
+                          { type: "Heading", id: "metric_conversion_value", props: { tabular: true, text: "8.6%", size: "3", level: "none" }, children: [] },
                           { type: "Badge", id: "metric_conversion_delta", props: { text: "-1.1%", size: "small", variant: "warning" }, children: [] },
                         ],
                       },
@@ -1555,7 +1719,7 @@ export const compositions = {
                         props: { space: "var(--space-200)", alignX: "stretch" },
                         children: [
                           { type: "Body", id: "metric_uptime_label", props: { text: "Platform uptime", size: "small", variant: "secondary" }, children: [] },
-                          { type: "Heading", id: "metric_uptime_value", props: { text: "99.98%", size: "3", level: "2" }, children: [] },
+                          { type: "Heading", id: "metric_uptime_value", props: { tabular: true, text: "99.98%", size: "3", level: "none" }, children: [] },
                           { type: "Badge", id: "metric_uptime_delta", props: { text: "Stable", size: "small", variant: "neutral" }, children: [] },
                         ],
                       },
@@ -1878,6 +2042,7 @@ export const compositionStories = {
 } as const;
 
 export const compositionConfig = {
+  pacificAir: { includeInAgent: false, detail: "full" },
   signupFlow: { includeInAgent: true, detail: "compact" },
   rewardsCard: { includeInAgent: true, detail: "compact" },
   contactForm: { includeInAgent: true, detail: "compact" },

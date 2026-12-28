@@ -1,110 +1,84 @@
-# Redactd Canvas for Codex
+# Redactd MCP
 
-Redactd Canvas lets you prompt UI in Codex and send it directly to your active Redactd canvas on redactd.xyz. Ask Codex for a form, dashboard, pricing section, onboarding flow, or other interface, then open the returned Redactd link to keep editing.
+Build a layout on the Redactd canvas, then explore alternatives with Design Loop. One local MCP server supplies both sets of tools to Codex, Antigravity, Claude Desktop and other clients that support stdio.
 
-## What You Need
+- **Canvas** provides Muibook component knowledge, HTML Foundations guidance and a way to send a component tree to Redactd.
+- **Design Loop** prepares the design and review personas for the AI in your current app. That AI critiques the design and produces the iterations. The server saves the results as an editable run.
 
-- Codex with plugin support enabled.
-- A Redactd account.
-- An open Redactd canvas in the Codex browser, or a Redactd API key for the API fallback.
+## Install
 
-You can find your API key in Redactd at Profile > Settings or Team Settings > Account Settings > API Key. An API key is not required when Codex can paste directly into an already-open Redactd canvas.
+Use Node.js 18 or later. Pick one installation per client to avoid duplicate tools.
 
-## Add Redactd Canvas to Codex
+### Codex
 
-### Option 1: Add from GitHub
+In Plugins, add the marketplace `michaeltrilford/RedactdMCP` on `main`. If you use sparse checkout, include `.agents/plugins` and `plugins`. Install **Redactd MCP** and start a new chat.
 
-In Codex, add this repository as a plugin marketplace:
+From the Codex CLI, run
 
-```text
-Source: michaeltrilford/RedactdCanvas
-Git ref: main
-Sparse paths:
-.agents/plugins
-plugins
+```sh
+codex plugin marketplace add michaeltrilford/RedactdMCP
+codex plugin add redactd-mcp@redactd-mcp
 ```
 
-The full GitHub URL also works: `https://github.com/michaeltrilford/RedactdCanvas.git`.
+### Antigravity and Claude Desktop
 
-You can also add it from the Codex CLI:
+Clone the repository once.
 
-```bash
-codex plugin marketplace add michaeltrilford/RedactdCanvas
+```sh
+git clone https://github.com/michaeltrilford/RedactdMCP.git
+cd RedactdMCP/plugins
 ```
 
-Then install the plugin named `Redactd Canvas`.
+Run the command for each app you use, then quit and reopen that app.
 
-### Option 2: Add from a local checkout
+| Client | Install or refresh |
+| --- | --- |
+| Antigravity | `npm run install:antigravity` |
+| Claude Desktop | `npm run install:claude` |
 
-1. Download or clone this repository to your computer.
-2. Open Codex.
-3. Add this repository as a plugin marketplace.
-4. Install the plugin named `Redactd Canvas`.
-5. Start a new Codex chat and ask Codex to create UI on your Redactd canvas.
+Antigravity gets a global plugin in `~/.gemini/config/plugins/redactd-mcp`. The Claude installer backs up the existing desktop configuration under `~/.local/share/redactd-mcp/backups`, preserves other servers and registers a versioned local copy. Both installers use the Node executable that runs the installer. Rerun the installer if you remove that Node version. To update a clean checkout, pull the latest changes and rerun the same command.
 
-When Codex can access an open Redactd canvas in its browser, it pastes the design directly. It asks for your Redactd API key only when it needs to use the API fallback.
+### Other MCP clients
 
-## Install Only the Muibook Canvas Skill
+Register `node` with the absolute path to the entry point as its only argument. Replace the example path with your checkout. If your app cannot locate Node, use the absolute path to the Node executable as well.
 
-The Muibook Canvas skill can also be installed without the Redactd API backend. Install the following GitHub folder as a global Codex skill:
-
-```text
-plugins/skills/redactd-canvas-muibook
+```json
+{
+  "mcpServers": {
+    "redactd-mcp": {
+      "command": "node",
+      "args": ["/absolute/path/to/RedactdMCP/plugins/src/index.js"]
+    }
+  }
+}
 ```
 
-The standalone skill can create basic layouts independently, then paste them into an already-open `redactd.xyz` canvas through Codex Browser. Pair it with the standalone `muibook-components` skill for the recommended lightweight workflow and broader component, prop, slot, token, and composition knowledge.
+This is a local stdio server. A client that only accepts a hosted URL needs a different connection.
 
-Install the companion skill from `michaeltrilford/muibook` at:
+## Try Canvas
 
-```text
-skills/muibook-components
-```
+> Create a sign-in form with Muibook and add it to my open Redactd canvas.
 
-The Muibook Knowledge MCP and full Redactd Canvas plugin remain optional richer paths. The browser workflow does not require the Redactd API backend or an API key.
+If the client has browser access, it can paste a validated tree into an open Redactd canvas. The client can also return the JSON for **More actions → Paste JSON**.
 
-The skill's source of truth remains in this repository. Standalone installations are local copies and must be reinstalled from the same GitHub path to receive future updates.
+For direct API delivery, set `REDACTD_API_KEY` in the local server environment through your client's configuration. Keep credentials out of chats and repository files. The component reference and local Design Loop work without a key.
 
-## Canvas Skill Adapters
+## Try Design Loop
 
-Redactd supports different canvas component systems through separate, namespaced skills under `plugins/skills`:
+1. Select a frame in Redactd. In the right panel, open **… → Copy JSON**. Paste that JSON into your AI client, attach a component JSON file or supply a local project folder.
+2. Ask the client to review your design. For example, “Run Design Loop on this checkout, explore four alternatives and save the strongest one.” For eight directions, ask for Crazy Eights.
+3. Drag the entire `design-loop-run` folder onto the Redactd canvas to compare the baseline, feedback, variants and selected output. To use just the selected result, open the design JSON under `final/`.
 
-```text
-plugins/skills/
-└── redactd-canvas-muibook/
-    └── SKILL.md
-```
+The default is four directions with both user and stakeholder personas. These are simulated reviews. Use them to decide what to test with real people.
 
-The Muibook adapter is the first supported skill. Future adapters may support native HTML elements or other component systems, but they are not included yet. Each adapter owns its component-knowledge routing while following the same Redactd JSON tree and browser-paste workflow.
+The client can specify an output directory. With no directory specified, file and project runs use a `Redactd-Design-Loop` directory near the source. Pasted designs default to `~/Redactd-Design-Loop/redactd-inline/`. Each new run has its own folder. Private Cloud designs still require copying the selected frame's JSON into the client.
 
-## Example Prompts
+For optional PNG previews, install Playwright and Chromium in the plugin folder before installing the client integration (`npm ci` and `npx playwright install chromium`). The renderer defaults to `https://redactd.xyz/design-loop-preview`. To skip rendering, set `REDACTD_DESIGN_LOOP_CAPTURE_PREVIEWS=false` in the server environment.
 
-```text
-Create a sign in form on my Redactd canvas.
-```
+## Upgrading from the separate plugins
 
-```text
-Add a dashboard layout with metrics, recent activity, and a filter bar.
-```
+Install Redactd MCP and check that your client lists both `get_redactd_component_knowledge` and `run_design_loop_all`. Then disable the previous Redactd Canvas and Redactd Design Loop plugins in that client. The old plugin IDs do not automatically switch to the new marketplace. Your design files and run folders stay where you saved them. The [standalone CLI](https://github.com/michaeltrilford/RedactdDesignLoopCLI) remains separate.
 
-```text
-Create a three-tier pricing section for a SaaS product.
-```
+## Development
 
-## How It Works
-
-Redactd Canvas gives Codex a Redactd-aware design tool. Codex uses the Muibook adapter and its available knowledge source to create valid UI. It pastes the result directly into an open Codex browser canvas when possible, or queues it through the API fallback.
-
-After a direct browser paste, the design is already open on the active canvas. After a successful API request, Codex returns a Redactd canvas link that you can open to review and continue editing.
-
-## Troubleshooting
-
-If Codex cannot send UI to Redactd, check that:
-
-- The full `Redactd Canvas` plugin or the standalone `redactd-canvas-muibook` skill is installed and enabled in Codex.
-- The Muibook knowledge MCP is available when using the standalone skill.
-- Redactd is open in the Codex browser when using direct paste.
-- Your Redactd API key is correct when using the API fallback.
-- Your Redactd account has access to the workspace you want to update.
-- You have an active internet connection.
-
-For help, visit [redactd.xyz](https://redactd.xyz).
+The shared implementation lives in `plugins/src/`. Canvas and Design Loop each supply tool definitions and handlers to the same stdio server. Keep client setup in the installers and manifests. Run `npm test` from `plugins/` for the offline integration checks.

@@ -19,7 +19,7 @@ async function readText(path) {
 }
 
 function extractStringRaw(value) {
-  const match = value.match(/String\.raw`([\s\S]*?)`/);
+  const match = value.match(/(?:String\.raw|export const rules = )`([\s\S]*)`/);
   return match ? match[1] : value;
 }
 
@@ -77,7 +77,7 @@ function normalizeTreeNode(value, path = 'tree') {
     id:
       typeof value.id === 'string' && value.id.trim()
         ? value.id.trim()
-        : `codex_${type.toLowerCase()}_${randomUUID().slice(0, 8)}`,
+        : `redactd_${type.toLowerCase()}_${randomUUID().slice(0, 8)}`,
     type,
     props: normalizedProps,
     children: rawChildren.map((child, index) => normalizeTreeNode(child, `${path}.children[${index}]`))
@@ -152,16 +152,13 @@ function formatCreateResponse(response) {
 
 export async function callTool(name, args) {
   if (name === 'get_redactd_context') {
-    const apiKey = normalizeApiKey(args.apiKey) || normalizeApiKey(process.env.REDACTD_API_KEY);
+    const apiKey = normalizeApiKey(process.env.REDACTD_API_KEY);
     if (!apiKey) {
       throw new Error(
-        'Missing Redactd API key. Pass apiKey to get_redactd_context or set REDACTD_API_KEY in the plugin environment.'
+        'Missing REDACTD_API_KEY. Configure it in the MCP server environment. Do not put the key in chat or tool arguments.'
       );
     }
-    const endpoint =
-      typeof args.endpoint === 'string' && args.endpoint.trim()
-        ? args.endpoint.trim()
-        : DEFAULT_CONTEXT_ENDPOINT;
+    const endpoint = process.env.REDACTD_CONTEXT_ENDPOINT || DEFAULT_CONTEXT_ENDPOINT;
     const response = await fetch(endpoint, {
       method: 'GET',
       headers: { authorization: `Bearer ${apiKey}` }
@@ -171,26 +168,37 @@ export async function callTool(name, args) {
   }
 
   if (name === 'get_redactd_component_knowledge') {
+    if (args.library === 'html-foundations') {
+      const reference = await readText(join(PLUGIN_ROOT, 'skills/redactd-canvas-html/references/html-foundations.md'));
+      return { displayText: reference, data: { source: 'html-foundations', reference } };
+    }
     const knowledge = await readKnowledge();
-    const format = args.format === 'full' ? 'full' : 'summary';
-    const data = format === 'full' ? knowledge : makeKnowledgeSummary(knowledge);
-
+    if (args.format === 'full') return knowledge;
+    const summary = makeKnowledgeSummary(knowledge);
+    if (args.format === 'summary') return summary;
+    const visible = summary.components.filter(item => !item.tagName.startsWith('mui-icon-'));
+    const requested = new Set((args.components ?? []).map(item => item.toLowerCase()));
+    const components = requested.size
+      ? summary.components.filter(item => requested.has(item.type.toLowerCase()) || requested.has(item.tagName))
+      : visible.map(item => item.type);
     return {
-      displayText: JSON.stringify(data, null, 2),
-      data
+      source: summary.source,
+      components,
+      rules: summary.rules.split('\n').slice(0, 27).join('\n'),
+      exampleNames: summary.exampleNames,
+      guidance: 'Pass components as a list of names for attributes and slots. Use summary or full only if needed.'
     };
   }
 
   if (name === 'create_redactd_recipe') {
-    const apiKey = normalizeApiKey(args.apiKey) || normalizeApiKey(process.env.REDACTD_API_KEY);
+    const apiKey = normalizeApiKey(process.env.REDACTD_API_KEY);
     if (!apiKey) {
       throw new Error(
-        'Missing Redactd API key. Pass apiKey to create_redactd_recipe or set REDACTD_API_KEY in the plugin environment.'
+        'Missing REDACTD_API_KEY. Configure it in the MCP server environment. Do not put the key in chat or tool arguments.'
       );
     }
 
-    const endpoint =
-      typeof args.endpoint === 'string' && args.endpoint.trim() ? args.endpoint.trim() : DEFAULT_ENDPOINT;
+    const endpoint = process.env.REDACTD_RECIPES_ENDPOINT || DEFAULT_ENDPOINT;
     const tree = normalizeTreeNode(args.tree);
     const openCanvas = args.open_canvas === undefined ? true : Boolean(args.open_canvas);
 
@@ -213,8 +221,7 @@ export async function callTool(name, args) {
     try {
       data = await response.json();
     } catch {
-      const text = await response.text();
-      throw new Error(`Redactd returned non-JSON response (${response.status}): ${text.slice(0, 500)}`);
+      throw new Error(`Redactd returned a non-JSON response (HTTP ${response.status}).`);
     }
 
     if (!response.ok && data.ok !== false) {

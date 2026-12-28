@@ -1,11 +1,11 @@
 {
-  "name": "redactd-canvas",
+  "name": "redactd-mcp",
   "interface": {
-    "displayName": "Redactd Canvas"
+    "displayName": "Redactd MCP"
   },
   "plugins": [
     {
-      "name": "redactd-canvas",
+      "name": "redactd-mcp",
       "source": {
         "source": "local",
         "path": "./plugins"

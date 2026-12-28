@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "redactd-canvas": {
+    "redactd-mcp": {
       "command": "node",
       "cwd": ".",
       "args": [

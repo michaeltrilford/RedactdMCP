@@ -5,24 +5,13 @@ export const TOOL_DEFINITIONS = [
       'Return whether the active Redactd library is Muibook or HTML Foundations. Custom libraries are reported as unsupported.',
     inputSchema: {
       type: 'object',
-      properties: {
-        apiKey: {
-          type: 'string',
-          description:
-            'Optional Redactd API key. If omitted, the tool reads REDACTD_API_KEY from the plugin environment.'
-        },
-        endpoint: {
-          type: 'string',
-          description:
-            'Optional endpoint override for local testing. Defaults to https://redactd.xyz/.netlify/functions/redactd-context.'
-        }
-      }
+      properties: {}
     }
   },
   {
     name: 'create_redactd_recipe',
     description:
-      'Queue a valid Redactd component tree into the user active Redactd canvas. Requires a Redactd API key argument or REDACTD_API_KEY environment variable.',
+      'Queue a valid Redactd component tree into the user active Redactd canvas. Requires REDACTD_API_KEY configured in the MCP server environment. Never provide the key in tool arguments or chat.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -53,16 +42,6 @@ export const TOOL_DEFINITIONS = [
           description:
             'Optional supported-library override. Omit to use the library selected in Redactd.'
         },
-        apiKey: {
-          type: 'string',
-          description:
-            'Optional Redactd API key. If omitted, the tool reads REDACTD_API_KEY from the plugin environment.'
-        },
-        endpoint: {
-          type: 'string',
-          description:
-            'Optional endpoint override for local testing. Defaults to https://redactd.xyz/.netlify/functions/recipes-create.'
-        }
       },
       required: ['tree']
     }
@@ -70,14 +49,16 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'get_redactd_component_knowledge',
     description:
-      'Return the bundled Redactd component knowledge used to create valid component trees.',
+      'Get Redactd component names, Muibook properties and slots, or the HTML Foundations reference. Start with the compact index, then request specific components.',
     inputSchema: {
       type: 'object',
       properties: {
+        library: { type: 'string', enum: ['muibook', 'html-foundations'] },
+        components: { type: 'array', items: { type: 'string' }, description: 'Names or tags to look up in the Muibook index.' },
         format: {
           type: 'string',
-          enum: ['summary', 'full'],
-          description: 'summary returns component names and top-level keys; full returns the complete knowledge JSON.'
+          enum: ['index', 'summary', 'full'],
+          description: 'Default index is compact. Summary includes the entire ruleset. Full also includes the raw registry.'
         }
       }
     }

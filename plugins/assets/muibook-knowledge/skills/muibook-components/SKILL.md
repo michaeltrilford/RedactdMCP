@@ -9,7 +9,7 @@ description: Lightweight, generated knowledge of current Muibook Web Components,
 
 # Muibook Components
  
-Use this single-file snapshot of Muibook 27.1.0 when the full knowledge MCP is unavailable or unnecessary.
+Use this single-file snapshot of Muibook 28.6.0 when the full knowledge MCP is unavailable or unnecessary.
  
 This skill provides component knowledge. When paired with `redactd-canvas-muibook`, that skill
 owns the Redactd tree contract, validation, browser transport, and paste workflow.
@@ -711,6 +711,14 @@ Example Card-Embedded Comparison Chart with section heading and trailing timefra
 
 
 
+## Figma composition handoff
+
+When translating a Figma composition, inspect linked component identities and native slots, including hidden branches. Match lowercase kebab-case slot names to the public component contract. Treat `app` and bracketed layer labels as design structure. Preserve intentional layout, surfaces and clipping without inventing elements for layer names.
+
+Keep both `show-above` and `show-below` on a single-breakpoint Responsive. Include `show-middle` for two breakpoints. The active Figma preview is only one state. Recover breakpoint values from the story or spec. Dashboard activity switches at 767 px and Song Page details at 1200 px.
+
+Check Muibook dynamic attributes before exporting. Card Body supplies card context to nested slats. Leave runtime markers such as `card-slot` out of authored markup. Map Figma-only controls to documented properties and slots. See **Figma composition workflow** in `DESIGN.md` for the editable library conventions.
+
 ## Header Bar With Drawer Region
 
 Treat a global top header plus side drawer as an app-shell fragment. The top header and Drawer are
@@ -765,6 +773,9 @@ controls the bar height but does not require every child to use the same size.
   chevron inherit its size. Follow the Avatar Chip Profile Actions fragment for the complete tree.
   Use `gap="var(--space-400)"` when the identity copy and chevron need the demonstrated Header Bar
   spacing.
+- When the Header Bar contains an ordinary labeled Button rather than the full-height profile
+  composition, set `stretch-actions="false"` on HeaderBar and author the Button size directly. This
+  preserves the Button's normal padding, radius, and action footprint.
 - Group the notification Button and profile Dropdown in an `HStack` with
   `space="var(--space-500)"` for the demonstrated standard composition. This is a recommended
   separation between distinct controls, not a required HeaderBar spacing value.
@@ -1200,11 +1211,22 @@ Within HeaderBar, use the same tree without authored sizes and normally change t
 Use only these CSS variables. Always wrap as `var(--name)`.
 - Spacing: `--space-000`, `025`, `050`, `100`, `200`, `300`, `400`, `500`, `600`, `700`, `800`. Use 100-300 for tight/form, 400-800 for layout.
 - Radius: `--radius-100`, `150`, `200`, `300`
-- Surface: `--surface`, `--surface-elevated-100`, `--surface-elevated-200`, `--surface-elevated-300`, `--surface-recessed-100`, `--surface-recessed-200`, `--surface-recessed-300`
+- Use `--surface` for the page or canvas. Each level describes separation from that base. Choose 50 for a subtle change, 100 for a standard panel or inset, 200 for stronger separation and 300 for the strongest. Nested components choose levels independently.
+- Raised fills use `--surface-elevated-50`, `--surface-elevated-100`, `--surface-elevated-200`, `--surface-elevated-300`.
+- Inset fills use `--surface-recessed-50`, `--surface-recessed-100`, `--surface-recessed-200`, `--surface-recessed-300`.
+- A bordered Card already uses Elevated 100. For depth, use the component's surface attribute. The theme supplies `--surface-elevated-shadow` or `--surface-recessed-shadow`. Try Recessed 50 inside Elevated 100.
 - Text: `--text-color`, `--heading-text-color`, `--text-color-secondary`, `--text-color-info`, `--text-color-positive`, `--text-color-warning`, `--text-color-attention`
 - Border: `--border-color`
-- Foundations if needed: `--grey-50` to `--grey-1400`; `--red`|`--orange`|`--green`|`--blue-100` to `1000`
+- Give unrelated roles independent `--colour()` expressions, even when they share a strength. For example, a primary button fill and body text can both use grey at 760. Alias roles only when they should change together, such as a tab icon and its label.
+- Use `--categorical-purple` to follow the theme or `--categorical-purple-light` and `--categorical-purple-dark` for independently tuned tones available in either mode. Use `--avatar-background-purple` for avatar fills. The numbered categorical and avatar aliases were removed in v28, including from legacy CSS.
+- Use semantic roles in component markup. In theme source, tune a role from a named base such as `--grey`, `--green`, `--blue`, `--orange` or `--red`. Strength runs from white (0) through the base (500) to black (1000). In v28, only import `@muibook/components/css/mui-legacy.css` after `mui-brand.css` for existing projects that use numbered base swatches or black and white opacity steps. Old step numbers do not map to strengths. For opacity use the third argument, e.g. `--colour(var(--black), 500, 40%)`. Overriding a numbered swatch only affects direct consumers. To retheme a role, override its semantic token or change the named base and recheck contrast.
+- Use `@muibook/components/css/mui-tokens.css`. It automatically uses native `--colour()` where supported and `color-mix()` elsewhere. No JS or configuration is needed. For custom overrides write the fallback first, then the native rule inside `@supports (color: --colour(red, 500, 50%))`. Only replace the token import with `mui-tokens-native.css` for explicit native-only use. Never load both files.
+- In a theme defining the function, use `--text-color-secondary: --colour(var(--grey), 142)`. For plain CSS use `color-mix(in oklab, var(--grey) 28.4%, var(--white))`. Check both modes and interaction states on actual surfaces. Experimental APCA targets use absolute Lc 75 for regular text and 60 for headings alongside AA checks.
 Do not invent `--color-*` aliases. Do not use raw `#hex` or color names.
+
+## Typography
+
+Heading and Body keep normal spacing by default. Use `trim="start"` for the first title in a card, `end` for a final baseline and `both` for an isolated metric. Keep paragraphs and icon rows untrimmed. Check accents and descenders. Use `wrap="balance"` for short headlines, `wrap="pretty"` for prose and `tabular` for aligned or changing digits when the font supports it. Keep ordinary numbers in prose proportional where available. Truncate wins over clamp and wrapping. Either overflow limit suspends trim.
 
 ## Assets
 
@@ -1247,16 +1269,16 @@ Partners:
 - `mui-accordion-inline` — Expands inline disclosure content below a compact generated heading control. Attributes: heading, level. Slots: detail.
 - `mui-action-toggle` — Switches a prompt action between its compact trigger and expanded active content. Attributes: mode. Slots: default.
 - `mui-addon` — Adds compact leading or trailing supporting content to an input control. Attributes: slot, size. Slots: default.
-- `mui-alert` — Surfaces task-related feedback with an intent icon, message content and optional action. Attributes: variant, label, hide-label, size. Slots: default, action.
+- `mui-alert` — Surfaces task-related feedback with an intent icon, message content and optional action. Attributes: variant, label, hide-label, size, surface, start-accent, layout. Slots: default, action.
 - `mui-avatar` — Displays an image, initials, or slotted icon for a represented person or entity. Attributes: label, image, size, background, background-color, status, status-label, usage. Slots: default.
 - `mui-avatar-chip` — Composes an avatar, primary label, and secondary label into a compact profile identity pattern for media metadata, creator rows, and compact profile references. Attributes: primary, secondary, image, label, background, background-color, href, target, usage, size. Slots: primary, secondary.
 - `mui-avatar-group` — Stacks multiple avatars with controlled overlap and a separating ring. Attributes: size, overlap, label, fan. Slots: default.
 - `mui-badge` — Displays compact, non-interactive presentational labels, counts, or lightweight metadata. Use for labels such as Beta, Default, IMG, or Shared when they support the surrounding UI rather than acting as the primary state field for a record. Use Status for state values in tables and slats. Attributes: variant, size, color, usage. Slots: default.
-- `mui-body` — Renders body text with semantic size, weight and feedback color treatments. Attributes: size, weight, variant, truncate, clamp. Slots: default, before, after.
-- `mui-button` — Triggers an action with semantic button behaviour, visual emphasis variants, and optional leading or trailing content. Attributes: onclick, type, aria-label, disabled, pending, variant, stroke, stroke-ring-size, focus-ring, size, usage, width, shape, gap, align. Slots: default, before, after, badge.
+- `mui-body` — Renders body text with semantic size, weight and feedback color treatments. Attributes: size, weight, variant, truncate, clamp, trim, wrap, tabular. Slots: default, before, after.
+- `mui-button` — Triggers an action with semantic button behaviour, visual emphasis variants, and optional leading or trailing content. Attributes: onclick, type, disabled, pending, variant, finish, contrast, glass-depth, stroke, stroke-ring-size, focus-ring, size, usage, width, shape, gap, align, aria-label, aria-expanded, aria-pressed, aria-keyshortcuts. Slots: default, before, after, badge.
 - `mui-button-group` — Arranges related buttons horizontally or as full-width stacked actions. Attributes: layout, align, right, space. Slots: default.
 - `mui-calendar` — A flexible, accessible calendar grid for selecting dates. Attributes: value, view, min-date, max-date. Slots: none.
-- `mui-card` — Frames related content in a bordered surface and coordinates spacing with its slotted card sections. Card size controls section padding; Card width comes from the parent layout or an explicit constrained style. Attributes: footer, borderless, size, usage. Slots: default.
+- `mui-card` — Groups related content on a default, elevated or recessed surface and coordinates spacing with its slotted card sections. Card size controls section padding; Card width comes from the parent layout or an explicit constrained style. Attributes: footer, borderless, size, usage, concentric, surface, surface-level. Slots: default.
 - `mui-card-body` — Displays the main content area of a card and adapts spacing for known layout components. Attributes: size. Slots: default.
 - `mui-card-footer` — Displays supporting actions or code content after the main card body. A contained Button Group removes the Footer's top padding while preserving its size-aware inline and bottom spacing. Attributes: size. Slots: default.
 - `mui-card-header` — Displays heading or summary content at the top of a card. Attributes: size. Slots: default.
@@ -1266,98 +1288,334 @@ Partners:
 - `mui-chat-message` — Provides a conversation message row with optional avatar content and consistently scaled message content. Attributes: size, variant, align, width, footer-position, footer-visibility. Slots: avatar, header, default, footer.
 - `mui-checkbox` — Selects a boolean or indeterminate option with optional slotted label content. Attributes: checked, disabled, id, indeterminate, size. Slots: default.
 - `mui-chip` — Displays a compact interactive label for selections, tags, filters, or removable values. Attributes: active, usage, dismiss, size, disabled, variant. Slots: default, before, after.
-- `mui-chip-input` — Captures multiple selected values as removable chips with optional searchable or custom additions. Attributes: id, label, description, hide-label, placeholder, options, value, allow-custom, disabled, size, name, placement, mobile-stack, breakpoint, menu-slot, padding-block, padding-inline, surface. Slots: description.
+- `mui-chip-input` — Collects multiple values as removable tags or chips, with suggestions and optional custom entries. Attributes: id, label, description, hide-label, placeholder, options, value, allow-custom, disabled, size, name, placement, item-style, mobile-stack, breakpoint, menu-slot, padding-block, padding-inline, surface. Slots: description.
 - `mui-chip-rail` — Displays a horizontal rail of chips with scroll overflow controls and edge masking. Attributes: size, bleed, bleed-inline-size, bleed-block-size, skip-label, aria-label. Slots: default.
 - `mui-code` — Displays code or formatted text in a monospace surface. Attributes: size, scrollable, wrap, inline, usage. Slots: default.
-- `mui-color-input` — Captures a hexadecimal colour value through a native colour picker with accessible labelling and supporting guidance. Attributes: value, name, id, label, description, size, disabled, hide-label, hide-value, hide-text, gap, copyable, no-copy. Slots: description, before, after.
+- `mui-color-input` — Choose a colour with the native picker or edit its six-digit hex value beside the swatch. Attributes: value, variant, name, id, label, description, size, disabled, hide-label, hide-value, hide-text, gap, copyable, no-copy. Slots: description, before, after.
+- `mui-combobox` — Search and select one or more existing values from a list with optional descriptions or columns. Attributes: label, placeholder, options, columns, value, disabled, multiple, required, name, item-style, placement, size, hide-label. Slots: none.
 - `mui-comparison-chart` — Compares multiple financial time series as absolute, indexed, or percentage-change lines. Attributes: mode, label, value-format, currency, height, scale, interactive, attribution, loading, error, header-stroke. Slots: header, legend, footer.
 - `mui-container` — Constrains content to a centered or fixed-width layout band with optional size variants. Attributes: width, center, fluid, small, medium, x-medium, large, x-large, size. Slots: default.
 - `mui-context-bar` — Displays a compact prompt context row in the `context-above` or `context-below` slot of `mui-prompt`, usually for an active task, selected context, steering target, or attached instruction. Attributes: none. Slots: default, actions.
 - `mui-date-picker` — A composed date and time picker input. Attributes: value, type, label, description, hide-label, optional, size, variant, menu-slot, padding-block, padding-inline, surface. Slots: description.
 - `mui-date-picker-popover` — MuiDatePickerPopover Attributes: none. Slots: none.
-- `mui-dialog` — Presents modal content and optional actions in a native dialog surface. Attributes: open, width, max-height, close-size, close-shape, hide-header, content-padding. Slots: default, title, actions.
-- `mui-drawer` — Displays supplementary content as an overlay, push layout, persistent adjacent panel, or workspace shell. Attributes: open, width, height, side, variant, left-open, right-open, left-width, right-width, z-index, panel-padding, hide-header, close-size, close-shape, breakpoint, mobile-presentation, resize-rail, resize-min-drawer-width, resize-min-left-width, resize-min-right-width, resize-min-page-width, resize-close-threshold, contained. Slots: default, title, actions, page, left, right.
+- `mui-dialog` — Presents modal content and optional actions in a native dialog surface. Attributes: open, width, max-height, close-size, close-shape, hide-header, surface, surface-level, content-padding. Slots: default, title, actions.
+- `mui-drawer` — Displays supplementary content as an overlay, push layout, persistent adjacent panel, or workspace shell. Attributes: open, width, height, side, variant, left-open, right-open, left-width, right-width, z-index, panel-padding, hide-header, close-size, close-shape, breakpoint, mobile-presentation, resize-rail, resize-min-drawer-width, resize-min-left-width, resize-min-right-width, resize-min-page-width, resize-close-threshold, surface, surface-level, contained. Slots: default, title, actions, page, left, right.
 - `mui-dropdown` — Displays a triggered overlay menu with configurable alignment, direction, and persistent interaction behaviour. Attributes: zindex, position, vertical-position, persistent, size, offset, usage. Slots: action, default.
 - `mui-field` — Wraps a form control with shared label, sizing, and message feedback behavior. Attributes: variant, message, label, description, hide-label, size, optional, required. Slots: default, message.
 - `mui-file-diff` — A component representing a file and its diff stats. Attributes: filename, filepath, additions, deletions, result-slot, card-slot, result-slot-last. Slots: icon.
 - `mui-file-icon` — Renders a pinned VSCode Icons file-type SVG from the vscode-icons CDN. Attributes: icon, type, size, label, decorative. Slots: none.
-- `mui-file-upload` — Provides a file picker control that displays the current or newly selected file name. Attributes: accepted-file-types, current-file-name, acceptedfiletypes, currentfilename. Slots: none.
+- `mui-file-upload` — Selects local files and displays app-controlled upload progress. The host application handles transfers. Attributes: accepted-file-types, current-file-name, acceptedfiletypes, currentfilename, variant, multiple, max-files, max-file-size, preview, disabled. Slots: none.
 - `mui-financial-bar-chart` — Displays time-based financial or economic values as a responsive histogram. Attributes: variant, label, value-format, currency, baseline, height, scale, interactive, attribution, loading, error, header-stroke. Slots: header, footer.
 - `mui-financial-chart` — Displays responsive candlestick or area market data with volume and time-range controls. Attributes: type, trend, symbol, currency, interval, height, selected-range, ranges, attribution, loading, error, header-stroke. Slots: none.
 - `mui-form-group` — Groups related form controls with optional headings and configurable layout spacing. Attributes: heading, heading-level, heading-space, hide-heading, hide-label, variant, space, aligny. Slots: default.
 - `mui-form-message` — Displays helper or validation copy for a form control with optional semantic icon content. Attributes: size, weight, variant. Slots: default, before, after.
-- `mui-form-section` — Groups related form controls in a labelled fieldset with optional header and footer content. Attributes: heading, heading-level, disabled, borderless. Slots: default, header, footer.
+- `mui-form-section` — Groups related form controls in a labelled fieldset with optional header and footer content. Attributes: heading, heading-level, disabled, borderless, surface, surface-level. Slots: default, header, footer.
 - `mui-form-section-footer` — Provides consistent spacing for actions and optional divider content in a form section footer. Attributes: none. Slots: default.
 - `mui-grid` — Arranges slotted content in a configurable grid with token-based spacing and alignment controls. Attributes: col, space, alignx, aligny, padding, height, width, viewport, fill. Slots: default.
-- `mui-h-stack` — Arranges slotted content horizontally with token-based spacing and alignment controls. Attributes: space, aligny, alignx, padding, height, width, viewport, fill, wrap. Slots: default.
-- `mui-header-bar` — A standalone Web Component for top application shell and workspace page headers, with drawer-aligned side columns, token-bound heights, surface variants, and optional resize rails. Attributes: size, left-width, right-width, bottom-border, surface, resize-rail, resize-min-column-width, resize-min-main-width. Slots: left, default, right.
-- `mui-heading` — Renders heading typography with an independently configurable visual size and semantic level. Attributes: size, level, truncate, clamp. Slots: default.
+- `mui-h-stack` — Arranges slotted content horizontally with token-based spacing and alignment controls. Attributes: finish, contrast, glass-depth, space, aligny, alignx, padding, height, width, viewport, fill, wrap. Slots: default.
+- `mui-header-bar` — A standalone Web Component for top application shell and workspace page headers, with drawer-aligned side columns, token-bound heights, surface variants, and optional resize rails. Attributes: size, stretch-actions, left-width, right-width, bottom-border, surface, elevate-on-scroll, resize-rail, resize-min-column-width, resize-min-main-width, surface-level. Slots: left, default, right.
+- `mui-heading` — Renders heading typography with an independently configurable visual size and semantic level. Attributes: size, level, truncate, clamp, trim, wrap, tabular. Slots: default.
 - `mui-hint` — Displays contextual tooltip content when its trigger receives hover or keyboard focus. Attributes: placement, open, delay, initial-delay, size, disable-on-touch. Slots: default, trigger.
 - `mui-icon-accessibility` — MuiIconAccessibility Attributes: size, color. Slots: none.
 - `mui-icon-add` — Representative API for Muibook icon glyph elements. Attributes: size, color. Slots: none.
 - `mui-icon-ai` — MuiIconAi Attributes: size, color. Slots: none.
+- `mui-icon-archive-box` — MuiIconArchiveBox Attributes: size, color. Slots: none.
+- `mui-icon-arrow-down-to-line` — MuiIconArrowDownToLine Attributes: size, color. Slots: none.
+- `mui-icon-arrow-up-to-line` — MuiIconArrowUpToLine Attributes: size, color. Slots: none.
 - `mui-icon-attention` — MuiIconAttention Attributes: size, color. Slots: none.
+- `mui-icon-backward-fill` — MuiIconBackwardFill Attributes: size, color. Slots: none.
+- `mui-icon-bag` — MuiIconBag Attributes: size, color. Slots: none.
+- `mui-icon-barcode` — MuiIconBarcode Attributes: size, color. Slots: none.
+- `mui-icon-bolt` — MuiIconBolt Attributes: size, color. Slots: none.
+- `mui-icon-bookmark` — MuiIconBookmark Attributes: size, color. Slots: none.
+- `mui-icon-bookmark-fill` — MuiIconBookmarkFill Attributes: size, color. Slots: none.
+- `mui-icon-building-2` — MuiIconBuilding2 Attributes: size, color. Slots: none.
 - `mui-icon-calendar` — MuiIconCalendar Attributes: size, color. Slots: none.
+- `mui-icon-calendar-badge-plus` — MuiIconCalendarBadgePlus Attributes: size, color. Slots: none.
+- `mui-icon-camera` — MuiIconCamera Attributes: size, color. Slots: none.
+- `mui-icon-camera-fill` — MuiIconCameraFill Attributes: size, color. Slots: none.
+- `mui-icon-cart` — MuiIconCart Attributes: size, color. Slots: none.
+- `mui-icon-chart-bar` — MuiIconChartBar Attributes: size, color. Slots: none.
+- `mui-icon-chart-pie` — MuiIconChartPie Attributes: size, color. Slots: none.
+- `mui-icon-chart-trend` — MuiIconChartTrend Attributes: size, color. Slots: none.
 - `mui-icon-check` — MuiIconCheck Attributes: size, color. Slots: none.
 - `mui-icon-checkmark` — MuiIconCheckmark Attributes: size, color. Slots: none.
+- `mui-icon-checkmark-circle` — MuiIconCheckmarkCircle Attributes: size, color. Slots: none.
+- `mui-icon-checkmark-square` — MuiIconCheckmarkSquare Attributes: size, color. Slots: none.
+- `mui-icon-chevron-left-right` — MuiIconChevronLeftRight Attributes: size, color. Slots: none.
+- `mui-icon-chevron-up-down` — MuiIconChevronUpDown Attributes: size, color. Slots: none.
+- `mui-icon-circle` — MuiIconCircle Attributes: size, color. Slots: none.
+- `mui-icon-circle-fill` — MuiIconCircleFill Attributes: size, color. Slots: none.
+- `mui-icon-clock` — MuiIconClock Attributes: size, color. Slots: none.
+- `mui-icon-clock-fill` — MuiIconClockFill Attributes: size, color. Slots: none.
 - `mui-icon-close` — MuiIconClose Attributes: size, color. Slots: none.
+- `mui-icon-close-circle` — MuiIconCloseCircle Attributes: size, color. Slots: none.
+- `mui-icon-close-circle-fill` — MuiIconCloseCircleFill Attributes: size, color. Slots: none.
+- `mui-icon-cloud` — MuiIconCloud Attributes: size, color. Slots: none.
+- `mui-icon-cloud-fill` — MuiIconCloudFill Attributes: size, color. Slots: none.
+- `mui-icon-cloud-sun` — MuiIconCloudSun Attributes: size, color. Slots: none.
+- `mui-icon-compose` — MuiIconCompose Attributes: size, color. Slots: none.
 - `mui-icon-copy` — MuiIconCopy Attributes: size, color. Slots: none.
+- `mui-icon-credit-card` — MuiIconCreditCard Attributes: size, color. Slots: none.
+- `mui-icon-document` — MuiIconDocument Attributes: size, color. Slots: none.
+- `mui-icon-down-arrow` — MuiIconDownArrow Attributes: size, color. Slots: none.
 - `mui-icon-down-arrow-circle` — MuiIconDownArrowCircle Attributes: size, color. Slots: none.
 - `mui-icon-down-chevron` — MuiIconDownChevron Attributes: size, color. Slots: none.
+- `mui-icon-down-left-arrow` — MuiIconDownLeftArrow Attributes: size, color. Slots: none.
+- `mui-icon-down-right-arrow` — MuiIconDownRightArrow Attributes: size, color. Slots: none.
+- `mui-icon-download` — MuiIconDownload Attributes: size, color. Slots: none.
 - `mui-icon-drag` — MuiIconDrag Attributes: size, color. Slots: none.
 - `mui-icon-ellipsis` — MuiIconEllipsis Attributes: size, color. Slots: none.
+- `mui-icon-ellipsis-bubble` — MuiIconEllipsisBubble Attributes: size, color. Slots: none.
+- `mui-icon-ellipsis-circle` — MuiIconEllipsisCircle Attributes: size, color. Slots: none.
+- `mui-icon-envelope` — MuiIconEnvelope Attributes: size, color. Slots: none.
+- `mui-icon-envelope-fill` — MuiIconEnvelopeFill Attributes: size, color. Slots: none.
 - `mui-icon-exclamationmark` — MuiIconExclamationmark Attributes: size, color. Slots: none.
+- `mui-icon-external-link` — MuiIconExternalLink Attributes: size, color. Slots: none.
+- `mui-icon-externaldrive` — MuiIconExternaldrive Attributes: size, color. Slots: none.
+- `mui-icon-eye` — MuiIconEye Attributes: size, color. Slots: none.
+- `mui-icon-eye-fill` — MuiIconEyeFill Attributes: size, color. Slots: none.
+- `mui-icon-eye-slash` — MuiIconEyeSlash Attributes: size, color. Slots: none.
+- `mui-icon-filter` — MuiIconFilter Attributes: size, color. Slots: none.
+- `mui-icon-flag` — MuiIconFlag Attributes: size, color. Slots: none.
+- `mui-icon-flag-fill` — MuiIconFlagFill Attributes: size, color. Slots: none.
+- `mui-icon-folder` — MuiIconFolder Attributes: size, color. Slots: none.
+- `mui-icon-folder-fill` — MuiIconFolderFill Attributes: size, color. Slots: none.
+- `mui-icon-forward-fill` — MuiIconForwardFill Attributes: size, color. Slots: none.
 - `mui-icon-fullscreen` — MuiIconFullscreen Attributes: size, color. Slots: none.
 - `mui-icon-game-controller` — MuiIconGameController Attributes: size, color. Slots: none.
 - `mui-icon-gear` — MuiIconGear Attributes: size, color. Slots: none.
+- `mui-icon-gift` — MuiIconGift Attributes: size, color. Slots: none.
 - `mui-icon-globe` — MuiIconGlobe Attributes: size, color. Slots: none.
 - `mui-icon-grid` — MuiIconGrid Attributes: size, color. Slots: none.
+- `mui-icon-headphones` — MuiIconHeadphones Attributes: size, color. Slots: none.
+- `mui-icon-heart` — MuiIconHeart Attributes: size, color. Slots: none.
+- `mui-icon-heart-fill` — MuiIconHeartFill Attributes: size, color. Slots: none.
+- `mui-icon-help-circle` — MuiIconHelpCircle Attributes: size, color. Slots: none.
 - `mui-icon-home` — MuiIconHome Attributes: size, color. Slots: none.
+- `mui-icon-home-fill` — MuiIconHomeFill Attributes: size, color. Slots: none.
 - `mui-icon-info` — MuiIconInfo Attributes: size, color. Slots: none.
+- `mui-icon-info-plain` — MuiIconInfoPlain Attributes: size, color. Slots: none.
+- `mui-icon-key` — MuiIconKey Attributes: size, color. Slots: none.
+- `mui-icon-key-fill` — MuiIconKeyFill Attributes: size, color. Slots: none.
+- `mui-icon-laptopcomputer` — MuiIconLaptopcomputer Attributes: size, color. Slots: none.
 - `mui-icon-left-arrow` — MuiIconLeftArrow Attributes: size, color. Slots: none.
 - `mui-icon-left-chevron` — MuiIconLeftChevron Attributes: size, color. Slots: none.
 - `mui-icon-left-sidebar` — MuiIconLeftSidebar Attributes: size, color. Slots: none.
+- `mui-icon-link` — MuiIconLink Attributes: size, color. Slots: none.
+- `mui-icon-link-circle` — MuiIconLinkCircle Attributes: size, color. Slots: none.
+- `mui-icon-list` — MuiIconList Attributes: size, color. Slots: none.
 - `mui-icon-list-and-film` — MuiIconListAndFilm Attributes: size, color. Slots: none.
+- `mui-icon-list-number` — MuiIconListNumber Attributes: size, color. Slots: none.
+- `mui-icon-location` — MuiIconLocation Attributes: size, color. Slots: none.
+- `mui-icon-location-fill` — MuiIconLocationFill Attributes: size, color. Slots: none.
+- `mui-icon-lock` — MuiIconLock Attributes: size, color. Slots: none.
+- `mui-icon-lock-fill` — MuiIconLockFill Attributes: size, color. Slots: none.
+- `mui-icon-map` — MuiIconMap Attributes: size, color. Slots: none.
+- `mui-icon-map-fill` — MuiIconMapFill Attributes: size, color. Slots: none.
+- `mui-icon-map-pin` — MuiIconMapPin Attributes: size, color. Slots: none.
 - `mui-icon-menu` — MuiIconMenu Attributes: size, color. Slots: none.
 - `mui-icon-message` — MuiIconMessage Attributes: size, color. Slots: none.
+- `mui-icon-minus-circle` — MuiIconMinusCircle Attributes: size, color. Slots: none.
 - `mui-icon-moon` — MuiIconMoon Attributes: size, color. Slots: none.
+- `mui-icon-moon-outline` — MuiIconMoonOutline Attributes: size, color. Slots: none.
 - `mui-icon-movie-clapper` — MuiIconMovieClapper Attributes: size, color. Slots: none.
 - `mui-icon-music-microphone` — MuiIconMusicMicrophone Attributes: size, color. Slots: none.
 - `mui-icon-music-quarter-note` — MuiIconMusicQuarterNote Attributes: size, color. Slots: none.
 - `mui-icon-notification` — MuiIconNotification Attributes: size, color. Slots: none.
+- `mui-icon-notification-fill` — MuiIconNotificationFill Attributes: size, color. Slots: none.
+- `mui-icon-notification-off` — MuiIconNotificationOff Attributes: size, color. Slots: none.
+- `mui-icon-paintbrush` — MuiIconPaintbrush Attributes: size, color. Slots: none.
 - `mui-icon-panel` — MuiIconPanel Attributes: size, color. Slots: none.
+- `mui-icon-paperclip` — MuiIconPaperclip Attributes: size, color. Slots: none.
+- `mui-icon-paperclip-circle` — MuiIconPaperclipCircle Attributes: size, color. Slots: none.
 - `mui-icon-pause` — MuiIconPause Attributes: size, color. Slots: none.
+- `mui-icon-pause-circle` — MuiIconPauseCircle Attributes: size, color. Slots: none.
+- `mui-icon-pencil` — MuiIconPencil Attributes: size, color. Slots: none.
+- `mui-icon-people` — MuiIconPeople Attributes: size, color. Slots: none.
+- `mui-icon-people-fill` — MuiIconPeopleFill Attributes: size, color. Slots: none.
+- `mui-icon-person` — MuiIconPerson Attributes: size, color. Slots: none.
+- `mui-icon-person-add` — MuiIconPersonAdd Attributes: size, color. Slots: none.
+- `mui-icon-person-crop-circle` — MuiIconPersonCropCircle Attributes: size, color. Slots: none.
+- `mui-icon-person-fill` — MuiIconPersonFill Attributes: size, color. Slots: none.
+- `mui-icon-phone` — MuiIconPhone Attributes: size, color. Slots: none.
+- `mui-icon-phone-fill` — MuiIconPhoneFill Attributes: size, color. Slots: none.
+- `mui-icon-photo` — MuiIconPhoto Attributes: size, color. Slots: none.
+- `mui-icon-photo-fill` — MuiIconPhotoFill Attributes: size, color. Slots: none.
 - `mui-icon-picture-in-picture` — MuiIconPictureInPicture Attributes: size, color. Slots: none.
 - `mui-icon-pin` — MuiIconPin Attributes: size, color. Slots: none.
 - `mui-icon-pin-slash` — MuiIconPinSlash Attributes: size, color. Slots: none.
+- `mui-icon-play` — MuiIconPlay Attributes: size, color. Slots: none.
+- `mui-icon-play-circle` — MuiIconPlayCircle Attributes: size, color. Slots: none.
 - `mui-icon-play-fill` — MuiIconPlayFill Attributes: size, color. Slots: none.
 - `mui-icon-play-rectangle` — MuiIconPlayRectangle Attributes: size, color. Slots: none.
 - `mui-icon-play-stack` — MuiIconPlayStack Attributes: size, color. Slots: none.
+- `mui-icon-plus-circle` — MuiIconPlusCircle Attributes: size, color. Slots: none.
+- `mui-icon-puzzle-piece` — MuiIconPuzzlePiece Attributes: size, color. Slots: none.
+- `mui-icon-qr-code` — MuiIconQrCode Attributes: size, color. Slots: none.
 - `mui-icon-rectangle` — MuiIconRectangle Attributes: size, color. Slots: none.
 - `mui-icon-rectangle-dashed` — MuiIconRectangleDashed Attributes: size, color. Slots: none.
 - `mui-icon-rectangle-left-drawer` — MuiIconRectangleLeftDrawer Attributes: size, color. Slots: none.
 - `mui-icon-rectangle-media-text` — MuiIconRectangleMediaText Attributes: size, color. Slots: none.
 - `mui-icon-rectangle-right-drawer` — MuiIconRectangleRightDrawer Attributes: size, color. Slots: none.
+- `mui-icon-rectangle-stack` — MuiIconRectangleStack Attributes: size, color. Slots: none.
+- `mui-icon-redo` — MuiIconRedo Attributes: size, color. Slots: none.
+- `mui-icon-refresh` — MuiIconRefresh Attributes: size, color. Slots: none.
+- `mui-icon-refresh-reverse` — MuiIconRefreshReverse Attributes: size, color. Slots: none.
 - `mui-icon-reload` — MuiIconReload Attributes: size, color. Slots: none.
+- `mui-icon-right-arrow` — MuiIconRightArrow Attributes: size, color. Slots: none.
 - `mui-icon-right-chevron` — MuiIconRightChevron Attributes: size, color. Slots: none.
+- `mui-icon-save` — MuiIconSave Attributes: size, color. Slots: none.
 - `mui-icon-search` — MuiIconSearch Attributes: size, color. Slots: none.
+- `mui-icon-search-circle` — MuiIconSearchCircle Attributes: size, color. Slots: none.
+- `mui-icon-send` — MuiIconSend Attributes: size, color. Slots: none.
+- `mui-icon-send-fill` — MuiIconSendFill Attributes: size, color. Slots: none.
+- `mui-icon-shapes` — MuiIconShapes Attributes: size, color. Slots: none.
+- `mui-icon-share` — MuiIconShare Attributes: size, color. Slots: none.
+- `mui-icon-shield` — MuiIconShield Attributes: size, color. Slots: none.
+- `mui-icon-sliders` — MuiIconSliders Attributes: size, color. Slots: none.
+- `mui-icon-sort` — MuiIconSort Attributes: size, color. Slots: none.
+- `mui-icon-speaker-fill` — MuiIconSpeakerFill Attributes: size, color. Slots: none.
 - `mui-icon-speaker-mute` — MuiIconSpeakerMute Attributes: size, color. Slots: none.
 - `mui-icon-speaker-one-wave` — MuiIconSpeakerOneWave Attributes: size, color. Slots: none.
+- `mui-icon-speaker-three-wave` — MuiIconSpeakerThreeWave Attributes: size, color. Slots: none.
 - `mui-icon-speaker-two-wave` — MuiIconSpeakerTwoWave Attributes: size, color. Slots: none.
 - `mui-icon-spinner` — MuiIconSpinner Attributes: size, color. Slots: none.
+- `mui-icon-square` — MuiIconSquare Attributes: size, color. Slots: none.
+- `mui-icon-square-fill` — MuiIconSquareFill Attributes: size, color. Slots: none.
+- `mui-icon-square-grid-2x2` — MuiIconSquareGrid2x2 Attributes: size, color. Slots: none.
+- `mui-icon-square-on-square` — MuiIconSquareOnSquare Attributes: size, color. Slots: none.
+- `mui-icon-star` — MuiIconStar Attributes: size, color. Slots: none.
+- `mui-icon-star-fill` — MuiIconStarFill Attributes: size, color. Slots: none.
+- `mui-icon-sticky-note` — MuiIconStickyNote Attributes: size, color. Slots: none.
 - `mui-icon-stop` — MuiIconStop Attributes: size, color. Slots: none.
+- `mui-icon-stop-circle-fill` — MuiIconStopCircleFill Attributes: size, color. Slots: none.
 - `mui-icon-stop-fill` — MuiIconStopFill Attributes: size, color. Slots: none.
 - `mui-icon-subtract` — MuiIconSubtract Attributes: size, color. Slots: none.
 - `mui-icon-sun` — MuiIconSun Attributes: size, color. Slots: none.
+- `mui-icon-sun-max` — MuiIconSunMax Attributes: size, color. Slots: none.
+- `mui-icon-tag` — MuiIconTag Attributes: size, color. Slots: none.
+- `mui-icon-text` — MuiIconText Attributes: size, color. Slots: none.
+- `mui-icon-text-align-center` — MuiIconTextAlignCenter Attributes: size, color. Slots: none.
+- `mui-icon-text-align-left` — MuiIconTextAlignLeft Attributes: size, color. Slots: none.
+- `mui-icon-text-align-right` — MuiIconTextAlignRight Attributes: size, color. Slots: none.
 - `mui-icon-text-below-folder` — MuiIconTextBelowFolder Attributes: size, color. Slots: none.
+- `mui-icon-thumbs-down` — MuiIconThumbsDown Attributes: size, color. Slots: none.
+- `mui-icon-thumbs-up` — MuiIconThumbsUp Attributes: size, color. Slots: none.
 - `mui-icon-timer` — MuiIconTimer Attributes: size, color. Slots: none.
 - `mui-icon-toggle` — Transitions between two slotted icons to communicate an active or expanded state. Attributes: toggle, rotate, morph, size. Slots: start, end.
 - `mui-icon-translate` — MuiIconTranslate Attributes: size, color, flip. Slots: none.
+- `mui-icon-trash` — MuiIconTrash Attributes: size, color. Slots: none.
+- `mui-icon-trash-fill` — MuiIconTrashFill Attributes: size, color. Slots: none.
+- `mui-icon-tray` — MuiIconTray Attributes: size, color. Slots: none.
+- `mui-icon-tray-fill` — MuiIconTrayFill Attributes: size, color. Slots: none.
+- `mui-icon-undo` — MuiIconUndo Attributes: size, color. Slots: none.
+- `mui-icon-unlock` — MuiIconUnlock Attributes: size, color. Slots: none.
 - `mui-icon-up-arrow` — MuiIconUpArrow Attributes: size, color. Slots: none.
 - `mui-icon-up-chevron` — MuiIconUpChevron Attributes: size, color. Slots: none.
+- `mui-icon-up-left-arrow` — MuiIconUpLeftArrow Attributes: size, color. Slots: none.
+- `mui-icon-up-right-arrow` — MuiIconUpRightArrow Attributes: size, color. Slots: none.
+- `mui-icon-upload` — MuiIconUpload Attributes: size, color. Slots: none.
 - `mui-icon-vertical-ellipsis` — MuiIconVerticalEllipsis Attributes: size, color. Slots: none.
 - `mui-icon-warning` — MuiIconWarning Attributes: size, color. Slots: none.
-- `mui-illustration-trash` — Representative API for Muibook illustration elements. Attributes: size, color, motion. Slots: none.
+- `mui-icon-warning-outline` — MuiIconWarningOutline Attributes: size, color. Slots: none.
+- `mui-icon-wifi` — MuiIconWifi Attributes: size, color. Slots: none.
+- `mui-illustration-access-denied` — Decorative access denied illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-announcement` — Decorative announcement illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-archive` — Decorative archive illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-assistant` — Decorative assistant illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-barcode` — Decorative barcode illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-boarding-pass` — Decorative boarding pass illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-bolt` — Decorative bolt illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-book` — Decorative book illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-broken-link` — Decorative broken link illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-calendar` — Decorative calendar illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-camera` — Decorative camera illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-cart` — Decorative cart illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-chart` — Decorative chart illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-chat` — Decorative chat illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-clipboard` — Decorative clipboard illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-cloud` — Decorative cloud illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-confetti` — Decorative confetti illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-connection-lost` — Decorative connection lost illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-crown` — Decorative crown illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-delivery` — Decorative delivery illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-download` — Decorative download illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-empty-box` — Decorative empty box illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-empty-document` — Decorative empty document illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-empty-folder` — Decorative empty folder illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-empty-inbox` — Decorative empty inbox illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-error` — Decorative error illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-feedback` — Decorative feedback illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-fingerprint` — Decorative fingerprint illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-flag` — Decorative flag illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-flight` — Decorative flight illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-games` — Decorative games illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-generate` — Decorative generate illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-gift` — Decorative gift illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-globe` — Decorative globe illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-graduation` — Decorative graduation illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-headphones` — Decorative headphones illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-help` — Decorative help illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-home` — Decorative home illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-idea` — Decorative idea illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-key` — Decorative key illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-leaf` — Decorative leaf illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-location` — Decorative location illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-locked` — Decorative locked illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-luggage` — Decorative luggage illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-magic` — Decorative magic illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-mail` — Decorative mail illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-map` — Decorative map illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-medal` — Decorative medal illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-microphone` — Decorative microphone illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-moon` — Decorative moon illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-movie` — Decorative movie illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-no-activity` — Decorative no activity illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-no-connections` — Decorative no connections illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-no-data` — Decorative no data illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-no-favourites` — Decorative no favourites illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-no-notifications` — Decorative no notifications illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-no-results` — Decorative no results illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-notes` — Decorative notes illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-offline` — Decorative offline illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-page-not-found` — Decorative page not found illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-parcel` — Decorative parcel illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-passport` — Decorative passport illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-payment-card` — Decorative payment card illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-pencil` — Decorative pencil illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-pending` — Decorative pending illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-photo` — Decorative photo illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-price-tag` — Decorative price tag illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-privacy` — Decorative privacy illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-profile` — Decorative profile illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-projects` — Decorative projects illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-qr-code` — Decorative qr code illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-rain` — Decorative rain illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-receipt` — Decorative receipt illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-reminder` — Decorative reminder illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-returns` — Decorative returns illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-saved` — Decorative saved illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-savings` — Decorative savings illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-sent` — Decorative sent illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-shopping-bag` — Decorative shopping bag illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-star` — Decorative star illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-store` — Decorative store illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-success` — Decorative success illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-sun` — Decorative sun illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-support` — Decorative support illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-tasks` — Decorative tasks illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-team` — Decorative team illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-thinking` — Decorative thinking illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-timer` — Decorative timer illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-transactions` — Decorative transactions illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-trash` — Decorative trash illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-trend` — Decorative trend illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-trophy` — Decorative trophy illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-upload` — Decorative upload illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-verified` — Decorative verified illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-wallet` — Decorative wallet illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
+- `mui-illustration-warning` — Decorative warning illustration with optional particle motion. Attributes: size, color, motion. Slots: none.
 - `mui-image` — Frames a slotted image with optional cropping, focal positioning and caption content. Attributes: height, fit, crop, position, zoom, focal-x, focal-y, radius, aspect-ratio. Slots: image, caption.
 - `mui-input` — Captures a single text-like form value with label, validation state and composable affordance slots. Attributes: type, name, value, placeholder, id, label, description, disabled, required, readonly, read-only, autocomplete, autocorrect, autocapitalize, spellcheck, hide-label, variant, optional, max-length, size, align, input-mode, pattern, step, slot-layout, autofocus, menu-slot, padding-block, padding-inline, surface. Slots: description, before, after, inside-before, inside-start, inside-after, inside-end, hint.
 - `mui-link` — Provides anchor navigation as an inline link or action-styled link with optional supporting content. Attributes: target, href, variant, disabled, weight, stroke, stroke-ring-size, focus-ring, size, download, usage, width, align. Slots: default, before, after.
@@ -1367,21 +1625,22 @@ Partners:
 - `mui-market-sparkline` — Displays a compact financial time series as a line, area, or baseline chart. Attributes: type, trend, label, currency, height, baseline, scale, interactive, attribution, loading, error. Slots: header, footer.
 - `mui-media-player` — Renders native or embedded audio and video media from a supplied source, with optional Muibook controls for direct media files and composable metadata for titles, avatars, links, badges, and product actions. Attributes: src, type, autoplay, muted, loop, poster, artwork, media-title, height, no-radius, center-play, loading, controls, waveform. Slots: meta-before, meta-after.
 - `mui-menu` — Provides the visual surface and vertical layout for menu actions and grouped overlay content. Attributes: size, inset, width. Slots: default, top, bottom.
-- `mui-message` — Presents a persistent page-level notification with an intent icon, heading, and slotted supporting body content. Use Form Message for form guidance and Body with an info icon for lightweight inline notes. Attributes: variant, heading, icon, size. Slots: default.
+- `mui-message` — Presents a persistent page-level notification with an intent icon, heading, and slotted supporting body content. Use Form Message for form guidance and Body with an info icon for lightweight inline notes. Attributes: variant, heading, icon, size, surface, start-accent. Slots: default.
 - `mui-model-viewer` — Renders interactive 3D models using Google's model-viewer custom element, with native model element support in Safari on visionOS 2+ as a progressive enhancement. Attributes: src, ios-src, poster, alt, controls, camera-controls, auto-rotate, ar, loading. Slots: default, poster.
 - `mui-preview-chip` — Displays a compact preview of pasted or attached prompt context and optionally opens fuller content. Attributes: value, badge, label, accent, bg-image, image-tint, inverted, badge-only, show-text, animated, animation-mode, variant, clickable, loading, loading-label. Slots: none.
 - `mui-progress` — Displays determinate progress or an indeterminate pending or syncing state. Attributes: progress, state. Slots: none.
 - `mui-progress-ring` — Displays circular determinate progress with optional generated center text. Use for compact progress summaries in dashboards, cards, tables, and responsive summaries. Attributes: progress, value, max, label, size, display, display-value, color, tooltip, tooltip-trigger, tooltip-placement. Slots: none.
-- `mui-prompt` — Provides a rich prompt composer with actions, previews, loading, and feedback states. Attributes: placeholder, value, disabled, rows, enter-submit, actions-fan, fan-open, preview-overflow-to-preview, preview-scrollbar, preview-threshold-chars, preview-auto-clickable, preview-loading, preview-loading-label, preview-dialog-width, preview-dialog-title, preview-dialog-bordered, context-mode, effects-off, color-layout, color-top-start, color-top-mid, color-top-end, color-top-accent, aria-label, aria-labelledby, aria-describedby, error-message, debug, loading, loading-label, ring-option, ring, --preview-chip-dialog-border, ring, ring-start, ring-mid, ring-end. Slots: context-above, context-below, preview, input, actions, actions-right.
+- `mui-prompt` — Provides a rich prompt composer with actions, previews, loading, and feedback states. Attributes: placeholder, value, disabled, rows, enter-submit, actions-layout, actions-fan, fan-open, preview-overflow-to-preview, preview-scrollbar, preview-threshold-chars, preview-auto-clickable, preview-loading, preview-loading-label, preview-dialog-width, preview-dialog-title, preview-dialog-bordered, context-mode, effects-off, color-layout, color-top-start, color-top-mid, color-top-end, color-top-accent, aria-label, aria-labelledby, aria-describedby, error-message, debug, loading, loading-label, ring-option, ring, --preview-chip-dialog-border, ring-start, ring-mid, ring-end. Slots: context-above, context-below, preview, input, dismiss, actions, actions-right.
 - `mui-quote` — Presents quoted content with blockquote styling. Attributes: none. Slots: default.
 - `mui-radio` — Selects one labelled option, typically coordinated by `mui-radio-group`. Attributes: checked, disabled, id, name, value, aria-label, size. Slots: default.
 - `mui-radio-group` — Coordinates a labelled group of `mui-radio` choices and owns the selected value. Attributes: name, value, disabled, size, label, description, hide-label, optional. Slots: default, description.
 - `mui-range-input` — Selects a numeric value on a range track with optional formatted value feedback. Attributes: min, max, value, step, disabled, bubble, bubble-format, size, label. Slots: none.
 - `mui-responsive` — Switches between slotted layout alternatives at one or two viewport or container breakpoints. Attributes: variant, observe, breakpoint, breakpoint-low, breakpoint-high. Slots: default, show-below, show-middle, show-above.
 - `mui-result-bar` — Composes a compact card/slat result row for agent outputs, file edits, generated artefacts, review actions, and similar prompt response sections. Attributes: label, open, rule, variant, col. Slots: accessory, icon, start, after-label, actions, content.
+- `mui-reveal` — Reveals slotted content beside a trigger, with a choice of fade, slide or curved fan. Attributes: open, trigger-gap, stacked, variant, placement, activation, close-on-select. Slots: trigger, content.
 - `mui-row` — Arranges table cells in a configurable column grid. Attributes: columns, size, aligny, space, row-id. Slots: default.
 - `mui-row-group` — Groups related table rows and optionally presents them as a heading region. Attributes: heading. Slots: default.
-- `mui-rule` — Displays a horizontal or vertical divider with configurable length and weight. Attributes: length, weight, direction. Slots: none.
+- `mui-rule` — Displays a horizontal or vertical divider with configurable pattern, length and weight. Attributes: length, weight, direction, pattern. Slots: none.
 - `mui-search-input` — Composes mui-input, mui-button and icons into a search affordance that can vertically reveal over adjacent slotted controls. Attributes: id, label, description, placeholder, value, name, size, disabled, open, autofocus, cancel-label, menu-slot, padding-block, padding-inline, surface. Slots: description, action, after.
 - `mui-select` — Captures one selection from a supplied option list with label and validation styling. Attributes: name, value, id, label, description, options, disabled, required, hide-label, variant, optional, size, appearance, selected-content, col, space, max-height, padding-block, padding-inline, surface. Slots: description.
 - `mui-skeleton` — Renders placeholder shapes and lines for loading states, with optional before and after slot composition. Attributes: shape, size, width, height, radius, animation, lines, gap, loading, line-widths, max-width, duration. Slots: default, before, after.
@@ -1405,7 +1664,7 @@ Partners:
 - `mui-time` — A scrolling columnar interface for selecting a specific time of day. Attributes: value, format, step, start, end, variant, header. Slots: none.
 - `mui-time-picker` — A time selection input field with an interactive popover. Attributes: value, type, label, description, hide-label, optional, size, variant, menu-slot, padding-block, padding-inline, surface. Slots: description.
 - `mui-time-picker-popover` — MuiTimePickerPopover Attributes: none. Slots: none.
-- `mui-v-stack` — Arranges slotted content vertically with token-based spacing and alignment controls. Attributes: space, alignx, aligny, padding, height, width, viewport, fill. Slots: default.
+- `mui-v-stack` — Arranges slotted content vertically with token-based spacing and alignment controls. Attributes: finish, contrast, glass-depth, space, alignx, aligny, padding, height, width, viewport, fill. Slots: default.
 - `mui-video-thumbnail` — Displays a video thumbnail image with optional play affordance, hover treatment, and tokenized frame styling. Attributes: src, src-light, src-dark, src-mui, src-mui-light, src-mui-dark, src-jal, src-jal-light, src-jal-dark, src-ana, src-ana-light, src-ana-dark, src-sensei, src-sensei-light, src-sensei-dark, src-paperclip, src-paperclip-light, src-paperclip-dark, alt, aspect-ratio, loading, decoding, play, overlay, hide-play, src-{brand}-{theme}. Slots: image, meta.
 - `mui-work-log` — Displays a compact expandable work summary for agent responses, such as elapsed work time, steps reviewed, checks run, or supporting execution detail. Attributes: label, open, rule, nested, pending, status, variant. Slots: icon, before, after, default.
 
@@ -1419,9 +1678,20 @@ Base token names:
 --font-size-800, --font-size-900, --font-size-1000, --font-weight-400, --font-weight-500, --font-weight-600
 --font-weight-700, --line-height-10, --line-height-15, --line-height-25, --line-height-50, --line-height-100
 --line-height-200, --line-height-225, --line-height-300, --line-height-400, --line-height-500, --line-height-600
---line-height-700, --line-height-800, --line-height-900, --line-height-1000, --black, --black-opacity-0
---black-opacity-5, --black-opacity-10, --black-opacity-20, --black-opacity-30, --black-opacity-40, --black-opacity-50
---black-opacity-60, --black-opacity-70, --black-opacity-80, --black-opacity-90, --black-opacity-100, --white
+--line-height-700, --line-height-800, --line-height-900, --line-height-1000, --black, --white
+--grey, --red, --orange, --green, --blue, --radius-100
+--radius-150, --radius-200, --radius-300, --radius-400, --radius-500, --radius-600
+--radius-000, --space-100, --space-200, --space-300, --space-400, --space-500
+--space-600, --space-700, --space-800, --space-000, --space-025, --space-050
+--stroke-size-100, --stroke-size-200, --stroke-size-300, --stroke-size-400, --stroke-size-500, --stroke-size-050
+--stroke-solid, --stroke-outset, --speed-100, --speed-200, --speed-300, --speed-400
+```
+
+Optional v27 swatches and opacity steps require `@muibook/components/css/mui-legacy.css` after `mui-brand.css`. For new work use semantic roles and named bases.
+
+```text
+--black-opacity-0, --black-opacity-5, --black-opacity-10, --black-opacity-20, --black-opacity-30, --black-opacity-40
+--black-opacity-50, --black-opacity-60, --black-opacity-70, --black-opacity-80, --black-opacity-90, --black-opacity-100
 --white-opacity-0, --white-opacity-5, --white-opacity-10, --white-opacity-20, --white-opacity-30, --white-opacity-40
 --white-opacity-50, --white-opacity-60, --white-opacity-70, --white-opacity-80, --white-opacity-90, --white-opacity-100
 --grey-50, --grey-100, --grey-200, --grey-300, --grey-400, --grey-500
@@ -1433,60 +1703,60 @@ Base token names:
 --green-200, --green-300, --green-400, --green-500, --green-600, --green-700
 --green-800, --green-900, --green-1000, --blue-100, --blue-200, --blue-300
 --blue-400, --blue-500, --blue-600, --blue-700, --blue-800, --blue-900
---blue-1000, --radius-100, --radius-150, --radius-200, --radius-300, --radius-400
---radius-500, --radius-600, --radius-000, --space-100, --space-200, --space-300
---space-400, --space-500, --space-600, --space-700, --space-800, --space-000
---space-025, --space-050, --stroke-size-100, --stroke-size-200, --stroke-size-300, --stroke-size-400
---stroke-size-500, --stroke-size-050, --stroke-solid, --stroke-outset, --speed-100, --speed-200
---speed-300, --speed-400
+--blue-1000
 ```
 
 Semantic token names:
 
 ```text
---categorical-purple-200, --categorical-purple-800, --categorical-violet-200, --categorical-violet-800, --categorical-pink-200, --categorical-pink-800
---categorical-magenta-200, --categorical-magenta-800, --categorical-red-200, --categorical-red-800, --categorical-orange-200, --categorical-orange-800
---categorical-amber-200, --categorical-amber-800, --categorical-yellow-200, --categorical-yellow-800, --categorical-lime-200, --categorical-lime-800
---categorical-green-200, --categorical-green-800, --categorical-teal-200, --categorical-teal-800, --categorical-cyan-200, --categorical-cyan-800
---categorical-blue-200, --categorical-blue-800, --categorical-indigo-200, --categorical-indigo-800, --categorical-purple, --categorical-violet
+--categorical-purple-light, --categorical-purple-dark, --categorical-violet-light, --categorical-violet-dark, --categorical-pink-light, --categorical-pink-dark
+--categorical-magenta-light, --categorical-magenta-dark, --categorical-red-light, --categorical-red-dark, --categorical-orange-light, --categorical-orange-dark
+--categorical-amber-light, --categorical-amber-dark, --categorical-yellow-light, --categorical-yellow-dark, --categorical-lime-light, --categorical-lime-dark
+--categorical-green-light, --categorical-green-dark, --categorical-teal-light, --categorical-teal-dark, --categorical-cyan-light, --categorical-cyan-dark
+--categorical-blue-light, --categorical-blue-dark, --categorical-indigo-light, --categorical-indigo-dark, --feedback-neutral-seed, --feedback-positive-seed
+--feedback-info-seed, --feedback-warning-seed, --feedback-attention-seed, --feedback-background-mix, --feedback-background-end, --feedback-action-background-mix
+--feedback-action-background-end, --feedback-text-mix, --feedback-text-end, --feedback-icon-mix, --feedback-icon-end, --feedback-neutral-background
+--feedback-neutral-action-background, --feedback-neutral-text, --feedback-neutral-icon, --feedback-positive-background, --feedback-positive-action-background, --feedback-positive-text
+--feedback-positive-icon, --feedback-info-background, --feedback-info-action-background, --feedback-info-text, --feedback-info-icon, --feedback-warning-background
+--feedback-warning-action-background, --feedback-warning-text, --feedback-warning-icon, --feedback-attention-background, --feedback-attention-action-background, --feedback-attention-text
+--feedback-attention-icon, --surface-edge-light, --surface-lift-color, --surface-inset-color, --categorical-purple, --categorical-violet
 --categorical-pink, --categorical-magenta, --categorical-red, --categorical-orange, --categorical-amber, --categorical-yellow
 --categorical-lime, --categorical-green, --categorical-teal, --categorical-cyan, --categorical-blue, --categorical-indigo
 --form-default-text-color, --form-success-text-color, --form-warning-text-color, --form-error-text-color, --form-default-text-color-hover, --form-success-text-color-hover
 --form-warning-text-color-hover, --form-error-text-color-hover, --form-default-border-color, --form-success-border-color, --form-warning-border-color, --form-error-border-color
 --form-default-border-color-hover, --form-success-border-color-hover, --form-warning-border-color-hover, --form-error-border-color-hover, --form-default-placeholder-color-hover, --form-default-placeholder-color-focus
---feedback-neutral-border-color, --feedback-positive-border-color, --feedback-info-border-color, --feedback-warning-border-color, --feedback-attention-border-color, --feedback-neutral-background
---feedback-positive-background, --feedback-info-background, --feedback-warning-background, --feedback-attention-background, --feedback-neutral-icon, --feedback-positive-icon
---feedback-info-icon, --feedback-warning-icon, --feedback-attention-icon, --feedback-neutral-text, --feedback-positive-text, --feedback-info-text
---feedback-warning-text, --feedback-attention-text, --feedback-neutral-action-background, --feedback-positive-action-background, --feedback-info-action-background, --feedback-warning-action-background
---feedback-attention-action-background, --action-primary-background, --action-primary-background-hover, --action-primary-background-focus, --action-primary-background-disabled, --action-primary-text-color
---action-primary-text-color-hover, --action-primary-text-color-focus, --action-secondary-border-color, --action-secondary-border-color-hover, --action-secondary-border-color-focus, --action-secondary-border-color-disabled
---action-secondary-background, --action-secondary-background-hover, --action-secondary-background-focus, --action-secondary-background-disabled, --action-secondary-text-color, --action-secondary-text-color-hover
---action-secondary-text-color-focus, --action-secondary-text-color-disabled, --action-tertiary-background, --action-tertiary-background-hover, --action-tertiary-background-focus, --action-tertiary-background-disabled
---action-tertiary-text-color, --action-tertiary-text-color-hover, --action-tertiary-text-color-focus, --action-tertiary-text-color-disabled, --action-attention-background, --action-attention-background-hover
---action-attention-background-focus, --action-attention-background-disabled, --action-avatar-background, --action-avatar-background-hover, --surface, --surface-elevated-50
---surface-elevated-100, --surface-elevated-200, --surface-elevated-300, --surface-recessed-50, --surface-recessed-100, --surface-recessed-200
---surface-recessed-300, --shadow-color-thin, --shadow-color-medium, --shadow-color-thick, --outline-color, --border-color
---text-color, --text-color-info, --text-color-positive, --text-color-warning, --text-color-attention, --text-color-secondary
---heading-text-color, --form-default-placeholder-color, --form-default-placeholder-color-disabled, --action-primary-border-color, --action-primary-border-color-hover, --action-primary-border-color-focus
+--feedback-background-strength, --feedback-action-background-strength, --feedback-text-strength, --feedback-icon-strength, --feedback-neutral-border-opacity, --feedback-neutral-border-color
+--feedback-positive-border-color, --feedback-info-border-color, --feedback-warning-border-color, --feedback-attention-border-color, --action-primary-background, --action-primary-background-hover
+--action-primary-background-focus, --action-primary-background-disabled, --action-primary-text-color, --action-primary-text-color-hover, --action-primary-text-color-focus, --action-secondary-border-color
+--action-secondary-border-color-hover, --action-secondary-border-color-focus, --action-secondary-border-color-disabled, --action-secondary-background, --action-secondary-background-hover, --action-secondary-background-focus
+--action-secondary-background-disabled, --action-secondary-text-color, --action-secondary-text-color-hover, --action-secondary-text-color-focus, --action-secondary-text-color-disabled, --action-tertiary-background
+--action-tertiary-background-hover, --action-tertiary-background-focus, --action-tertiary-background-disabled, --action-tertiary-text-color, --action-tertiary-text-color-hover, --action-tertiary-text-color-focus
+--action-tertiary-text-color-disabled, --action-attention-background, --action-attention-background-hover, --action-attention-background-focus, --action-attention-background-disabled, --action-avatar-background
+--action-avatar-background-hover, --surface, --surface-elevated-50, --surface-elevated-100, --surface-elevated-200, --surface-elevated-300
+--surface-recessed-50, --surface-recessed-100, --surface-recessed-200, --surface-recessed-300, --shadow-color-thin, --shadow-color-medium
+--shadow-color-thick, --outline-color, --border-color, --text-color, --text-color-info, --text-color-positive
+--text-color-warning, --text-color-attention, --text-color-secondary, --heading-text-color, --form-default-placeholder-color, --action-attention-text-color
+--form-radius-x-small, --form-radius-small, --form-radius-medium, --action-radius-x-small, --action-radius-small, --action-radius-medium
+--action-attention-text-color-hover, --action-attention-text-color-focus, --form-default-placeholder-color-disabled, --action-primary-border-color, --action-primary-border-color-hover, --action-primary-border-color-focus
 --action-primary-border-color-disabled, --action-primary-text-color-disabled, --action-tertiary-border-color, --action-tertiary-border-color-hover, --action-tertiary-border-color-focus, --action-tertiary-border-color-disabled
 --action-overlay-border-color, --action-overlay-border-color-hover, --action-overlay-border-color-focus, --action-overlay-border-color-disabled, --action-overlay-background, --action-overlay-background-hover
 --action-overlay-background-focus, --action-overlay-background-disabled, --action-overlay-text-color, --action-overlay-text-color-hover, --action-overlay-text-color-focus, --action-overlay-text-color-disabled
---action-attention-border-color, --action-attention-border-color-hover, --action-attention-border-color-focus, --action-attention-border-color-disabled, --action-attention-text-color, --action-attention-text-color-hover
---action-attention-text-color-focus, --action-attention-text-color-disabled, --backdrop-overlay, --feedback-neutral-border, --feedback-positive-border, --feedback-info-border
---feedback-warning-border, --feedback-attention-border, --action-primary-border, --action-primary-border-hover, --action-primary-border-focus, --action-primary-border-disabled
---action-secondary-border, --action-secondary-border-hover, --action-secondary-border-focus, --action-secondary-border-disabled, --action-tertiary-border, --action-tertiary-border-hover
---action-tertiary-border-focus, --action-tertiary-border-disabled, --action-overlay-border, --action-overlay-border-hover, --action-overlay-border-focus, --action-overlay-border-disabled
---action-attention-border, --action-attention-border-hover, --action-attention-border-focus, --action-attention-border-disabled, --action-font-size, --action-line-height
---action-font-weight, --action-size-xx-small, --action-size-x-small, --action-radius-x-small, --action-padding-block-x-small, --action-padding-inline-x-small
---action-padding-x-small, --action-before-slot-padding-x-small, --action-after-slot-padding-x-small, --action-icon-only-size-x-small, --action-size-small, --action-radius-small
---action-padding-block-small, --action-padding-inline-small, --action-padding-small, --action-before-slot-padding-small, --action-after-slot-padding-small, --action-icon-only-size-small
---action-size-medium, --action-radius-medium, --action-padding-block, --action-padding-inline, --action-padding, --action-before-slot-padding
+--action-attention-border-color, --action-attention-border-color-hover, --action-attention-border-color-focus, --action-attention-border-color-disabled, --action-attention-text-color-disabled, --backdrop-overlay
+--feedback-start-accent-width, --feedback-neutral-pattern, --feedback-positive-pattern, --feedback-info-pattern, --feedback-warning-pattern, --feedback-attention-pattern
+--feedback-neutral-border, --feedback-positive-border, --feedback-info-border, --feedback-warning-border, --feedback-attention-border, --action-primary-border
+--action-primary-border-hover, --action-primary-border-focus, --action-primary-border-disabled, --action-secondary-border, --action-secondary-border-hover, --action-secondary-border-focus
+--action-secondary-border-disabled, --action-tertiary-border, --action-tertiary-border-hover, --action-tertiary-border-focus, --action-tertiary-border-disabled, --action-overlay-border
+--action-overlay-border-hover, --action-overlay-border-focus, --action-overlay-border-disabled, --action-attention-border, --action-attention-border-hover, --action-attention-border-focus
+--action-attention-border-disabled, --action-font-size, --action-line-height, --action-font-weight, --action-size-xx-small, --action-size-x-small
+--action-padding-block-x-small, --action-padding-inline-x-small, --action-padding-x-small, --action-before-slot-padding-x-small, --action-after-slot-padding-x-small, --action-icon-only-size-x-small
+--action-size-small, --action-padding-block-small, --action-padding-inline-small, --action-padding-small, --action-before-slot-padding-small, --action-after-slot-padding-small
+--action-icon-only-size-small, --action-size-medium, --action-padding-block, --action-padding-inline, --action-padding, --action-before-slot-padding
 --action-after-slot-padding, --action-icon-only-padding, --action-icon-only-size, --action-icon-only-size-medium, --action-size-large, --action-radius-large
 --action-padding-block-large, --action-padding-inline-large, --action-padding-large, --action-before-slot-padding-large, --action-after-slot-padding-large, --action-icon-only-size-large
 --text-line-height-xxs, --text-line-height-xs, --text-line-height-s, --text-line-height-m, --text-line-height-l, --text-font-size-xxs
 --text-font-size-xs, --text-font-size-s, --text-font-size-m, --text-font-size-l, --text-font-size, --text-line-height
 --border-thin, --border-thick, --shadow-thin, --shadow-medium, --shadow-thick, --outline-thin
---outline-medium, --outline-thick, --form-radius-x-small, --form-radius-small, --form-radius-medium, --form-radius-large
+--outline-medium, --outline-thick, --surface-elevated-shadow, --surface-recessed-shadow, --form-radius-large
 ```
 
 ## Selected Compositions
@@ -1498,7 +1768,7 @@ These compact JSON trees use the Redactd canvas schema and Muibook composition n
 ### signupFlow
 
 ```json
-{"type":"Container","id":"signup_container","props":{"center":true,"size":"medium","style":"padding-block: var(--space-800);"},"children":[{"type":"Card","id":"signup_card","props":{"style":"width: 100%; max-width: 32rem; margin-inline: auto;"},"children":[{"type":"CardBody","id":"signup_card_body","props":{"style":"padding: var(--space-500);"},"children":[{"type":"VStack","id":"signup_stack","props":{"space":"var(--space-400)","alignX":"stretch"},"children":[{"type":"Heading","id":"signup_title","props":{"text":"Create your account","size":"2","level":"1"},"children":[]},{"type":"Body","id":"signup_intro","props":{"text":"Start with your work email and a secure password.","size":"small","variant":"secondary"},"children":[]},{"type":"FormGroup","id":"signup_fields","props":{"variant":"vertical","hide-label":true},"children":[{"type":"Field","id":"signup_name_field","props":{"label":"Name"},"children":[{"type":"Input","id":"signup_name","props":{"label":"Name","placeholder":"Jane Smith","name":"name"},"children":[]}]},{"type":"Field","id":"signup_email_field","props":{"label":"Email"},"children":[{"type":"Input","id":"signup_email","props":{"label":"Email","type":"email","placeholder":"jane@company.com","name":"email"},"children":[]}]},{"type":"Field","id":"signup_password_field","props":{"label":"Password"},"children":[{"type":"Input","id":"signup_password","props":{"label":"Password","type":"password","placeholder":"Create password","name":"password"},"children":[]}]},{"type":"Checkbox","id":"signup_terms","props":{"text":"I agree to the terms","size":"small"},"children":[]}]},{"type":"Button","id":"signup_submit","props":{"text":"Create account","variant":"primary","size":"large"},"children":[]}]}]}]}]}
+{"type":"Container","id":"signup_container","props":{"center":true,"size":"medium","style":"padding-block: var(--space-800);"},"children":[{"type":"Card","id":"signup_card","props":{"style":"width: 100%; max-width: 32rem; margin-inline: auto;"},"children":[{"type":"CardBody","id":"signup_card_body","props":{"style":"padding: var(--space-500);"},"children":[{"type":"VStack","id":"signup_stack","props":{"space":"var(--space-400)","alignX":"stretch"},"children":[{"type":"Heading","id":"signup_title","props":{"text":"Create your account","trim":"start","wrap":"balance","size":"2","level":"1"},"children":[]},{"type":"Body","id":"signup_intro","props":{"text":"Start with your work email and a secure password.","wrap":"pretty","size":"small","variant":"secondary"},"children":[]},{"type":"FormGroup","id":"signup_fields","props":{"variant":"vertical","hide-label":true},"children":[{"type":"Field","id":"signup_name_field","props":{"label":"Name"},"children":[{"type":"Input","id":"signup_name","props":{"label":"Name","placeholder":"Jane Smith","name":"name"},"children":[]}]},{"type":"Field","id":"signup_email_field","props":{"label":"Email"},"children":[{"type":"Input","id":"signup_email","props":{"label":"Email","type":"email","placeholder":"jane@company.com","name":"email"},"children":[]}]},{"type":"Field","id":"signup_password_field","props":{"label":"Password"},"children":[{"type":"Input","id":"signup_password","props":{"label":"Password","type":"password","placeholder":"Create password","name":"password"},"children":[]}]},{"type":"Checkbox","id":"signup_terms","props":{"text":"I agree to the terms","size":"small"},"children":[]}]},{"type":"Button","id":"signup_submit","props":{"text":"Create account","variant":"primary","size":"large"},"children":[{"type":"_Icon","id":"signup_submit_icon","props":{"icon":"mui-icon-person-add","slot":"before","size":"x-small"},"children":[]}]}]}]}]}]}
 ```
 
 ### rewardsCard

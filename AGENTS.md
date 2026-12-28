@@ -1,27 +1,19 @@
-# AGENTS.md - RedactdCanvas
+# Redactd MCP maintenance
 
-If the user says something is wrong, give a short sense check before editing.
+If I report something wrong, give a short sense check before editing.
 
-## Plugin Update Rule
+Canvas and Design Loop ship together. Keep the marketplace, plugin ID and MCP server name at `redactd-mcp`. The display name is **Redactd MCP**.
 
-This repo is a Codex plugin installed from the local marketplace at `.agents/plugins/marketplace.json`.
-Codex runs from an installed cache copy, not directly from `plugins/`.
+When updating tools, skills, personas, component knowledge or package metadata, run the following from the repository root.
 
-When changing anything under `plugins/` that affects plugin behavior, skills, bundled assets, MCP
-tools, component knowledge, or plugin metadata:
-
-1. Bump the plugin cachebuster.
-2. Keep `plugins/package.json` version aligned with `plugins/.codex-plugin/plugin.json`.
-3. Reinstall with `codex plugin add redactd-canvas@redactd-canvas`.
-4. Verify `plugins/` matches the installed cache with `diff -rq`.
-5. Tell the user to start a fresh Codex thread. If MCP/tool paths still look stale, tell them to
-   restart Codex Desktop.
-
-Prefer running this from `plugins/`:
-
-```bash
+```sh
+codex plugin marketplace add "$PWD"
+cd plugins
 npm run refresh:plugin
+npm run install:antigravity
+npm run install:claude
 ```
 
-Do not assume editing source files means Codex is using them. Always check the installed cache when
-the user asks whether the plugin is stale or current.
+Refresh only the client integrations installed on the user's machine. The Codex refresh script updates the build version in the package, lockfile and manifest, runs the offline tests, reinstalls from the configured local marketplace and compares the cache to the source. Verify the Antigravity and Claude registrations use the same version. Start a fresh chat after refresh. Restart the desktop apps if they still show old tools.
+
+The Muibook skill and component knowledge are maintained in the sibling Muibook repository and synchronised into this package. Keep the working source independent of any retired repositories.

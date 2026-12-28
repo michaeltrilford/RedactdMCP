@@ -78,16 +78,16 @@ Produce a reasonable first pass without blocking on minor ambiguity.
 
 ## Transport routing
 
-1. **STEP 0 - MANDATORY PRE-CHECK FOR API KEY**:  
-   Before building any component tree, before generating any JSON, before writing any scratch files, and before generating any response output:  
-   Check if `REDACTD_API_KEY` is present in `process.env` or if an API key was provided in the prompt/conversation context.  
-   **If NO API KEY IS PRESENT, STOP IMMEDIATELY.** Do NOT generate any JSON tree. Do NOT write any scratch files. Ask the user for their Redactd API Key as your entire initial response and wait for their reply.
-2. Always call `create_redactd_recipe` via the API tool as the primary automated transport to send the UI tree directly to Redactd and return the `canvas_url`.
-3. Use browser paste only when explicitly requested by the user or when browser automation is actively attached. Do NOT instruct the user to manually copy/paste JSON files.
+1. Choose the handoff your host supports. Use the Redactd API tool when an API key is configured
+   securely in the MCP server environment. Use an attached Redactd browser workflow when available.
+   Otherwise, return the validated tree as JSON so the user can import it.
+2. Never request or place an API key in chat or tool arguments. If API transport is selected and
+   the key is missing, finish the design and explain how to configure the key securely before
+   sending it.
 
 ## Browser workflow
 
-1. Use the Browser skill and claim the already-open Redactd canvas tab. Do not open a duplicate.
+1. If your host provides browser control, use the already-open Redactd canvas tab when available. Do not open a duplicate.
 2. Serialize the root tree with `JSON.stringify(tree)` and write it to the tab clipboard.
 3. Select the wider canvas background so the selected item is `Canvas`.
 4. Open the canvas ellipsis menu and choose **Paste JSON**.
@@ -98,14 +98,14 @@ Never use **Cut**, **Delete**, or **Copy for AI** as a substitute for **Paste JS
 
 ## API workflow
 
-1. **Check API Auth First (Step 0)**: Check if `REDACTD_API_KEY` is set or provided in prompt context. If missing, **STOP IMMEDIATELY AT THE START AND ASK THE USER FOR THEIR REDACTD API KEY FIRST**.
-2. Confirm `library` is `html-foundations`.
-3. Wrap the validated root as `{ "tree": tree, "open_canvas": true, "library": "html-foundations" }`.
-4. Call `create_redactd_recipe` with that wrapper and `apiKey`.
-5. Report the exact returned `canvas_url`; do not rewrite it.
+1. Confirm `library` is `html-foundations`.
+2. Wrap the validated root as `{ "tree": tree, "open_canvas": true, "library": "html-foundations" }`.
+3. Call `create_redactd_recipe` only when `REDACTD_API_KEY` is already configured in the MCP server environment. Never include the key in tool arguments or chat.
+4. Report the exact returned `canvas_url`; do not rewrite it.
 
 ## Response
 
 - Browser: summarize what was pasted and confirm it is open on the canvas.
+- JSON handoff: provide the validated root and concise steps to import it.
 - API success: summarize what was added and include `canvas_url`.
 - API failure: report the returned `error` and `request_id`.

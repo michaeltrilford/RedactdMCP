@@ -136,19 +136,18 @@ Minimal valid tree:
 
 ## 4. Shared Workflow & API Auth
 
-1. **STEP 0 - MANDATORY PRE-CHECK FOR API KEY**:  
-   Before building any component tree, before generating any JSON, before writing any scratch files, and before generating any response output:  
-   Check if `REDACTD_API_KEY` is present in `process.env` or if an API key was provided in the prompt/conversation context.  
-   **If NO API KEY IS PRESENT, STOP IMMEDIATELY.** Do NOT generate any JSON tree. Do NOT write any scratch files. Ask the user for their Redactd API Key as your entire initial response and wait for their reply.
-2. Select and inspect the knowledge source using Knowledge Source above (`assets/muibook-knowledge/`).
-3. Build and validate a Redactd component tree against the Redactd Tree Contract.
-4. **Primary Automated Transport**: Call `create_redactd_recipe` via the API tool with the `apiKey` to send the UI tree directly to Redactd and return the one-time `canvas_url`. Do NOT instruct the user to manually copy/paste JSON files.
+1. Select and inspect the knowledge source using Knowledge Source above
+   (`assets/muibook-knowledge/`).
+2. Build and validate a Redactd component tree against the Redactd Tree Contract.
+3. Choose a handoff supported by the current host:
+   - Use `create_redactd_recipe` when the Redactd API key is configured securely in the MCP
+     server environment.
+   - Use the attached Redactd browser workflow when the host supports browser control.
+   - Otherwise, return the validated tree as JSON so the user can import it.
 
-### API Auth Details
-
-- **STOP AND ASK AT THE START**: If no API key is set in `REDACTD_API_KEY` or passed in the conversation, **STOP AND ASK THE USER FOR THEIR REDACTD API KEY IMMEDIATELY AS YOUR VERY FIRST STEP** before building any JSON or running any scripts.
-- Tell the user they can find it in Redactd at **Profile > Settings** or **Team Settings > Account Settings > API Key**.
-- For automated or local development use, setting `REDACTD_API_KEY` in the shell environment (`export REDACTD_API_KEY="rdx_..."`) is supported to bypass all prompts.
+Never request or include an API key in chat or MCP tool arguments. If API transport is selected
+without a configured key, finish the design and explain that the key must be configured securely
+in the host's MCP server environment before sending.
 
 ## 5. Independent Core (Fallback Only)
 
@@ -169,7 +168,7 @@ When a wireframe image, sketch, or screenshot is provided for a Redactd canvas:
 
 1. Follow the **`wireframe-to-muibook-components`** skill (in `skills/wireframe-to-muibook-components/SKILL.md` or `assets/muibook-knowledge/`) for authoritative visual interpretation rules (intent over pixel-perfection, unlabelled region handling, Slat vs HStack rules, Drawer shell detection, and avoiding hardcoded canvas colors).
 2. Convert the resolved components into the Redactd JSON Tree format (`{ id, type, props, children }`).
-3. Send the verified tree directly to Redactd via `create_redactd_recipe`.
+3. Send the verified tree through a supported Redactd API or browser transport. Otherwise, return the JSON tree for import.
 
 ## 7. Muibook Chart Data
 

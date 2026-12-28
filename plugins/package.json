@@ -1,18 +1,23 @@
 {
-  "name": "redactd-canvas",
-  "version": "0.1.0+codex.20260810064402",
+  "name": "redactd-mcp",
+  "version": "0.2.0+build.20261228015843",
   "private": true,
-  "description": "Prompt UI from Codex to redactd.xyz.",
+  "description": "Redactd MCP for Canvas and Design Loop",
   "license": "LicenseRef-Redactd-Proprietary",
   "type": "module",
   "main": "./src/index.js",
   "scripts": {
     "start": "node ./src/index.js",
+    "test": "node --test scripts/mcp.test.mjs",
     "test:smoke": "node ./src/index.js --smoke",
-    "validate:plugin": "PYTHONPATH=./scripts/python-shims python3 /Users/michaeltrilford/.codex/skills/.system/plugin-creator/scripts/validate_plugin.py .",
-    "refresh:plugin": "node ./scripts/refresh-plugin.mjs"
+    "refresh:plugin": "node ./scripts/refresh-plugin.mjs",
+    "install:antigravity": "node ./scripts/install-client.mjs antigravity",
+    "install:claude": "node ./scripts/install-client.mjs claude"
   },
   "engines": {
     "node": ">=18"
+  },
+  "optionalDependencies": {
+    "playwright": "1.57.0"
   }
 }
