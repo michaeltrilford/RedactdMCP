@@ -1,3 +1,4 @@
+import { capabilities, knowledge } from './docs.js';
 import { canvasApiKey, keyPrompt } from './canvas-auth.js';
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
@@ -139,7 +140,10 @@ function formatCreateResponse(response) {
   return lines.join('\n');
 }
 
-export async function callTool(name, args) {
+export async function callTool(name, args = {}) {
+  if (name === 'get_redactd_capabilities') return capabilities(args);
+  if (name === 'get_redactd_knowledge') return knowledge(args);
+
   if (name === 'get_redactd_context') {
     const endpoint = process.env.REDACTD_CONTEXT_ENDPOINT || DEFAULT_CONTEXT_ENDPOINT;
     const apiKey = await canvasApiKey(endpoint, DEFAULT_CONTEXT_ENDPOINT, { apiKey: args.apiKey });

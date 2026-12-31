@@ -4,7 +4,29 @@ const apiKey = {
   description: 'Optional Redactd API key provided by the user for this request. Prefer a private credential field. Omit when already connected. Never repeat the key in output.'
 };
 
+const readOnly = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
+
 export const TOOL_DEFINITIONS = [
+  {
+    name: 'get_redactd_capabilities',
+    description: 'Start here to learn what Redactd can do, how to bring your own (BYO) design system, and which workflows need an API key. Works offline without a key.',
+    annotations: readOnly,
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false }
+  },
+  {
+    name: 'get_redactd_knowledge',
+    description: 'Read the bundled Redactd Docs, including BYO Web Components, hosting, workspaces and configuration. No API key needed. Omit inputs for the index, search by query or read a topic by id. Pass nextOffset as offset to continue.',
+    annotations: readOnly,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', maxLength: 100, description: 'Search terms such as BYO or hosting.' },
+        topic: { type: 'string', maxLength: 120, description: 'A topic id such as connect-your-design-system-with-ai or hosted-resources.' },
+        offset: { type: 'integer', minimum: 0 }
+      },
+      additionalProperties: false
+    }
+  },
   {
     name: 'get_redactd_context',
     description:

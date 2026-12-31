@@ -1,9 +1,25 @@
 # Redactd MCP
 
-Build a layout on the Redactd canvas, then explore alternatives with Design Loop. One local MCP server supplies both sets of tools to Codex, Antigravity, Claude Desktop and other clients that support stdio.
+Explore Redactd, build a layout on the canvas and review alternatives with Design Loop. One local MCP server supplies these tools to Codex, Antigravity, Claude Desktop and other clients that support stdio.
 
+- **Docs** explains how to bring your own design system, host Web Components and configure a workspace. You can read the guide offline without an account or API key.
 - **Canvas** provides Muibook component knowledge, HTML Foundations guidance and a way to send a component tree to Redactd.
 - **Design Loop** prepares the design and review personas for the AI in your current app. That AI critiques the design and produces the iterations. The server saves the results as an editable run.
+
+## Bring your own design system
+
+> How can I use my own Web Components in Redactd? Show me where to host the JavaScript and CSS and how to connect one component first.
+
+Start with `get_redactd_capabilities`. Use `get_redactd_knowledge` with `{"query":"BYO"}` to find the relevant Docs, or open a topic directly.
+
+| Goal | Topic |
+| --- | --- |
+| [Connect your first component](https://redactd.xyz/docs#connect-your-design-system-with-ai) | `connect-your-design-system-with-ai` |
+| [Check hosting requirements](https://redactd.xyz/docs#hosted-resources) | `hosted-resources` |
+| [Map tags and resources](https://redactd.xyz/docs#renderer) | `renderer` |
+| [Define editable properties and slots](https://redactd.xyz/docs#components) | `components` |
+
+Keep the JavaScript and CSS on your site or a CDN. You control publishing and configuration uploads in **Workspaces**. Direct MCP canvas delivery supports Muibook and HTML Foundations.
 
 ## Install
 
@@ -112,5 +128,7 @@ For optional PNG previews, install Playwright and Chromium in the plugin folder 
 Install Redactd MCP and check that your client lists both `get_redactd_component_knowledge` and `run_design_loop_all`. Then disable the previous Redactd Canvas and Redactd Design Loop plugins in that client. The old plugin IDs do not automatically switch to the new marketplace. Your design files and run folders stay where you saved them. The [standalone CLI](https://github.com/michaeltrilford/RedactdDesignLoopCLI) remains separate.
 
 ## Development
+
+The public manual comes from `RedactdPro/DOC.md`. With the two checkouts side by side, run `npm run sync:docs` in `plugins/` to update the bundled copy. The local plugin refresh does this automatically when Pro is present. Commit the refreshed `plugins/assets/redactd-docs.md` with the plugin. Installed clients read that copy on demand.
 
 The shared implementation lives in `plugins/src/`. Canvas and Design Loop each supply tool definitions and handlers to the same stdio server. Keep client setup in the installers and manifests. Run `npm test` from `plugins/` for the offline integration checks.

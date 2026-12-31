@@ -1,8 +1,8 @@
 {
   "name": "redactd-mcp",
-  "version": "0.2.1+build.20261228034114",
+  "version": "0.2.1+build.20261231051818",
   "private": true,
-  "description": "Redactd MCP for Canvas and Design Loop",
+  "description": "Redactd MCP for Docs, Canvas and Design Loop",
   "license": "LicenseRef-Redactd-Proprietary",
   "type": "module",
   "main": "./src/index.js",
@@ -10,6 +10,7 @@
     "start": "node ./src/index.js",
     "test": "node --test scripts/mcp.test.mjs",
     "test:smoke": "node ./src/index.js --smoke",
+    "sync:docs": "node scripts/sync-docs.mjs",
     "refresh:plugin": "node ./scripts/refresh-plugin.mjs",
     "install:antigravity": "node ./scripts/install-client.mjs antigravity",
     "install:claude": "node ./scripts/install-client.mjs claude",

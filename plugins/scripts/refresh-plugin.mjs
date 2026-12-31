@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,6 +15,8 @@ for (const path of ['../.agents/plugins/marketplace.json', '../.claude-plugin/ma
   const market = read(path);
   if (market.plugins[0].name !== pkg.name || market.name !== pkg.name) throw new Error('Inconsistent marketplace ' + path);
 }
+// A standalone marketplace checkout already ships with the last synced manual.
+if (existsSync(join(repo, '../RedactdPro/DOC.md'))) run(process.execPath, ['scripts/sync-docs.mjs']);
 const version = pkg.version.split('+')[0] + '+build.' + new Date().toISOString().replace(/\D/g, '').slice(0, 14);
 for (const path of manifests) {
   const manifest = read(path);

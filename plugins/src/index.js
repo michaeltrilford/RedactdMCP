@@ -8,6 +8,7 @@ if (process.argv.includes('--smoke')) {
   startServer([canvas, loop], {
     title: 'Redactd MCP',
     instructions: [
+      'For product questions, start with get_redactd_capabilities. Use get_redactd_knowledge for Docs, BYO design system setup and hosting. These local lookups require no API key or canvas connection.',
       'Canvas: use get_redactd_component_knowledge for Muibook. For canvas delivery, call get_redactd_context first, then create_redactd_recipe once for a compatible active library. Return the exact canvas_url. Queued does not confirm rendering.',
       'If the connection is missing or fails, report the blocker. Never switch to browser, desktop or clipboard control unless the user explicitly requests that method. For JSON or file requests, return the requested artifact without sending.',
       'Design Loop: run_design_loop_all prepares the design and personas. Review the returned context yourself. Use write_loop_artifacts and save_design_loop_output with the returned runRoot. Return the run folder for import.',

@@ -49,7 +49,7 @@ function client(t, env = {}) {
   return { request, call, temp };
 }
 
-test('one server, one version, two toolsets', async t => {
+test('one server and one version for Docs, Canvas and Design Loop', async t => {
   const { request, call } = client(t);
   const { result } = await request('initialize', { protocolVersion: '2025-06-18' });
   assert.equal(result.protocolVersion, '2025-06-18');
@@ -59,7 +59,7 @@ test('one server, one version, two toolsets', async t => {
   assert.equal(read(join(root, '.codex-plugin/plugin.json')).version, pkg.version);
   assert.deepEqual((await request('ping')).result, {});
   const { tools } = (await request('tools/list')).result;
-  assert.equal(new Set(tools.map(tool => tool.name)).size, 11);
+  assert.equal(new Set(tools.map(tool => tool.name)).size, 13);
   assert.ok(tools.every(tool => tool.inputSchema.type === 'object'));
   assert.equal((await request('tools/call', { name: 'unknown' })).error.code, -32602);
   for (const name of ['get_redactd_context', 'create_redactd_recipe']) {
@@ -68,6 +68,62 @@ test('one server, one version, two toolsets', async t => {
     const missing = await call(name, name === 'get_redactd_context' ? {} : { tree }, true);
     assert.match(missing.content[0].text, /What’s your Redactd API key.*Profile.*Settings/);
   }
+});
+
+test('local discovery and BYO guidance work offline with no key or open canvas', async t => {
+  const { request, call } = client(t);
+  const { tools } = (await request('tools/list')).result;
+  for (const name of ['get_redactd_capabilities', 'get_redactd_knowledge']) {
+    const tool = tools.find(t => t.name === name);
+    assert.equal(tool.annotations.readOnlyHint, true);
+    assert.equal(tool.annotations.openWorldHint, false);
+    assert.equal(tool.inputSchema.additionalProperties, false);
+    await call(name, { apiKey: 'unwanted' }, true);
+  }
+  const info = (await call('get_redactd_capabilities')).structuredContent;
+  assert.deepEqual(info.availableTools, tools.map(tool => tool.name));
+  assert.deepEqual(info.canvas.libraries, ['muibook', 'html-foundations']);
+  const lookup = async args => (await call(info.knowledge.tool, args)).structuredContent;
+  const { overview, setup, hosting } = info.bringYourOwn.topics;
+  assert.ok((await lookup({})).topics.some(t => t.id === overview));
+  for (const query of ['BYO', 'Bring your own design system', 'my own Web Components', 'How do I use my own library?']) {
+    const found = (await lookup({ query })).topics.map(s => s.id);
+    assert.deepEqual(found.slice(0, 3), [overview, setup, hosting]);
+  }
+  for (const query of ['hosting', 'CDN', 'How do I host my design system?']) {
+    assert.equal((await lookup({ query })).topics[0].id, hosting);
+  }
+  for (const topic of Object.values(info.bringYourOwn.topics)) {
+    const article = await lookup({ topic });
+    assert.equal(article.url, 'https://redactd.xyz/docs#' + topic);
+    assert.ok(article.content.length > 0);
+  }
+  for (const query of ['renderer.json', 'components.json', 'React']) {
+    assert.equal((await lookup({ query })).topics[0].id, query.toLowerCase().split('.')[0]);
+  }
+  const guide = (await lookup({ topic: setup })).content;
+  assert.match(guide, /renderer[.]json/);
+  assert.match(guide, /components[.]json/);
+  assert.match(guide, /Ask before publishing/);
+  assert.doesNotMatch(guide, /-- space-|^### Workspaces/m);
+  assert.match((await lookup({ topic: hosting })).content, /public HTTPS/);
+});
+
+test('Docs lookup limits output, supports offsets and rejects invalid arguments', async t => {
+  const { call } = client(t);
+  const docs = (args, fail) => call('get_redactd_knowledge', args, fail);
+  const topic = 'configuration-reference';
+  const first = await docs({ topic });
+  assert.deepEqual(JSON.parse(first.content[0].text), first.structuredContent);
+  assert.equal(first.structuredContent.content.length, 6000);
+  assert.equal(first.structuredContent.nextOffset, 6000);
+  const next = await docs({ topic, offset: first.structuredContent.nextOffset });
+  assert.notEqual(next.structuredContent.content, first.structuredContent.content);
+  const found = (await docs({ query: 'component' })).structuredContent;
+  assert.ok(found.topics.length > 1 && found.topics.length <= 40);
+  assert.deepEqual((await docs({ query: 'component', offset: 1 })).structuredContent.topics[0], found.topics[1]);
+  for (const input of [{ topic: '../private' }, { topic, query: 'BYO' }, { offset: -1 }, { offset: 0.5 },
+    { offset: '1' }, { topic: 7 }, { query: 'x'.repeat(101) }]) await docs(input, true);
 });
 
 test('compact component index, individual components and HTML reference', async t => {

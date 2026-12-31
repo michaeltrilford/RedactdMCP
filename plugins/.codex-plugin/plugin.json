@@ -1,7 +1,7 @@
 {
   "name": "redactd-mcp",
-  "version": "0.2.1+build.20261228034114",
-  "description": "Build Redactd canvas layouts and review alternative designs with Design Loop.",
+  "version": "0.2.1+build.20261231051818",
+  "description": "Learn how to connect your design system, build Redactd layouts and review alternatives with Design Loop.",
   "author": {
     "name": "Redactd",
     "url": "https://redactd.xyz"
@@ -19,8 +19,8 @@
   "mcpServers": "./codex.mcp.json",
   "interface": {
     "displayName": "Redactd MCP",
-    "shortDescription": "Build layouts and compare ideas with Design Loop.",
-    "longDescription": "Create Redactd designs from a prompt or wireframe. Use Design Loop to critique a design, explore variations and save an editable result for the canvas.",
+    "shortDescription": "Explore Redactd Docs, build layouts and review designs.",
+    "longDescription": "Learn how to host your own Web Components and connect them to a Redactd workspace. Create designs from a prompt or wireframe. Use Design Loop to critique a design, explore variations and save an editable result for the canvas.",
     "developerName": "Redactd",
     "category": "Productivity",
     "capabilities": [
@@ -31,7 +31,7 @@
     "defaultPrompt": [
       "Create a sign-in form on my Redactd canvas.",
       "Run Design Loop on this JSON and compare four alternatives.",
-      "Explore Crazy Eights with this design."
+      "How do I host my Web Components and connect them to Redactd?"
     ],
     "brandColor": "#111827",
     "composerIcon": "./assets/logo.png",
